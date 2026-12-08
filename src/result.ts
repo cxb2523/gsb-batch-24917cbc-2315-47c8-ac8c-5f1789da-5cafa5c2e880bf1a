@@ -2,6 +2,7 @@ import type { HttpMethod, Rec } from './types.ts';
 import * as errors from './errors.ts';
 import { cheerio } from './deps.ts';
 import { normalizeHeaders } from './utils.ts';
+import { type ImageMetadata, probeImageMetadata } from './imagemetadata.ts';
 
 export type ConfigData = {
   url: string;
@@ -291,25 +292,56 @@ export type AccountData = {
   };
 };
 
+/**
+ * Transport metadata of a screenshot response. `extension_name` is the format
+ * advertised by the response `Content-Type` (kept for backward compatibility);
+ * the authoritative, content-derived metadata lives on `image` and on
+ * {@link ScreenshotResult.imageMetadata}.
+ */
 export type ScreenshotMetadata = {
   extension_name: string;
   upstream_status_code: number;
   upstream_url: string;
+  /** Content-derived image metadata, present for a real image response; absent for a webhook job. */
+  image?: ImageMetadata;
 };
 
 export class ScreenshotResult {
   image: ArrayBuffer;
   metadata: ScreenshotMetadata;
   result: object | null;
+  /**
+   * Content-derived image metadata (pixel width/height, actual encoding, byte
+   * count). `null` only for a screenshot enqueued for a webhook, whose image is
+   * delivered elsewhere and whose `image` buffer is empty.
+   *
+   * For an image response the bytes are probed from their content in the
+   * constructor: empty/non-image/truncated/mismatched payloads throw
+   * {@link ImageMetadataError} with a distinguishing `code` instead of yielding
+   * zero dimensions.
+   */
+  imageMetadata: ImageMetadata | null;
   /** The job of a screenshot with a webhook: the image is delivered to the webhook, `image` and `metadata` are empty. */
   job_uuid: string | null;
 
   constructor(response: Response, data: ArrayBuffer, job_uuid: string | null = null) {
     this.image = data;
-    this.metadata =
-      job_uuid === null ? this.defineMetadata(response) : { extension_name: '', upstream_status_code: 0, upstream_url: '' };
     this.result = this.decodeResponse(response, data); // raw result
     this.job_uuid = job_uuid;
+    if (job_uuid !== null) {
+      this.metadata = { extension_name: '', upstream_status_code: 0, upstream_url: '' };
+      this.imageMetadata = null;
+      return;
+    }
+    const declared = this.defineMetadata(response);
+    const source = declared.upstream_url || response.url || 'screenshot';
+    // Content is the source of truth; the Content-Type-derived extension is only
+    // used to detect a declaration that disagrees with the actual encoding.
+    this.imageMetadata = probeImageMetadata(data, {
+      source,
+      declaredFormat: declared.extension_name || undefined,
+    });
+    this.metadata = { ...declared, image: this.imageMetadata };
   }
 
   private defineMetadata(response: Response): ScreenshotMetadata {

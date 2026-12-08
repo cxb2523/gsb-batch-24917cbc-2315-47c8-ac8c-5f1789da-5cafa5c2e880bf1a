@@ -1,0 +1,949 @@
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+[0m[32mTask[0m [0m[36mtest[0m deno test --allow-net --allow-env --allow-read --allow-write __tests__ && deno task check-types-nonstrict
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+[0m[38;5;245mrunning 15 tests from ./__tests__/browserdownloads.test.ts[0m
+BrowserConfig: downloads_stream is sent on the websocket url ... [0m[32mok[0m [0m[38;5;245m(679µs)[0m
+parseDownloads: streamed shape lists small files inline and large ones as handles ... [0m[32mok[0m [0m[38;5;245m(584µs)[0m
+parseDownloads: default shape lists each file once ... [0m[32mok[0m [0m[38;5;245m(206µs)[0m
+saveAll writes every file and reads a handle in chunks ... [0m[32mok[0m [0m[38;5;245m(34ms)[0m
+a chunk size off the base64 grid is rounded down ... [0m[32mok[0m [0m[38;5;245m(8ms)[0m
+a chunk size outside the served range is refused ... [0m[32mok[0m [0m[38;5;245m(516µs)[0m
+default shape saves without any IO.read ... [0m[32mok[0m [0m[38;5;245m(24ms)[0m
+a short stream rejects and still closes the handle ... [0m[32mok[0m [0m[38;5;245m(5ms)[0m
+a failed read still closes the handle ... [0m[32mok[0m [0m[38;5;245m(523µs)[0m
+stopping early closes the handle ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+a remote name cannot leave the target directory ... [0m[32mok[0m [0m[38;5;245m(12ms)[0m
+save to an explicit file ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
+waitFor resolves once the size settles ... [0m[32mok[0m [0m[38;5;245m(44ms)[0m
+waitFor rejects on a file never listed ... [0m[32mok[0m [0m[38;5;245m(60ms)[0m
+a plain function is a session ... [0m[32mok[0m [0m[38;5;245m(9ms)[0m
+[0m[38;5;245mrunning 2 tests from ./__tests__/client/batch.test.ts[0m
+scrapeBatch: each config carries its method and body ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+scrapeBatch: each config carries its method and body ... [0m[32mok[0m [0m[38;5;245m(273ms)[0m
+scrapeBatch: a config with a webhook reads its enqueue ack ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+scrapeBatch: a config with a webhook reads its enqueue ack ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+[0m[38;5;245mrunning 69 tests from ./__tests__/client/crawler.test.ts[0m
+crawl: POST /crawl with JSON body, returns uuid ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
+crawl: API returns crawler_uuid (canonical) is preferred over uuid ... [0m[32mok[0m [0m[38;5;245m(375µs)[0m
+crawl: 401 throws BadApiKeyError ... [0m[32mok[0m [0m[38;5;245m(530µs)[0m
+crawl: ERR::CRAWLER::* throws ScrapflyCrawlerError ... [0m[32mok[0m [0m[38;5;245m(254µs)[0m
+crawlStatus: GET /crawl/{uuid}/status returns parsed CrawlerStatus ... [0m[32mok[0m [0m[38;5;245m(625µs)[0m
+crawlStatus: terminal DONE+success ... [0m[32mok[0m [0m[38;5;245m(218µs)[0m
+Crawl.wait: a DONE crawl with is_success true stopped on backlog_empty resolves and keeps its reason ... [0m[32mok[0m [0m[38;5;245m(494µs)[0m
+Crawl.wait: a DONE crawl with is_success true stopped on retry_backlog_only resolves and keeps its reason ... [0m[32mok[0m [0m[38;5;245m(199µs)[0m
+Crawl.wait: a DONE crawl with is_success true stopped on page_limit resolves and keeps its reason ... [0m[32mok[0m [0m[38;5;245m(155µs)[0m
+Crawl.wait: a DONE crawl with is_success true stopped on max_duration_reached resolves and keeps its reason ... [0m[32mok[0m [0m[38;5;245m(117µs)[0m
+Crawl.wait: a DONE crawl with is_success true stopped on max_api_credit resolves and keeps its reason ... [0m[32mok[0m [0m[38;5;245m(123µs)[0m
+Crawl.wait: a DONE crawl with is_success true stopped on crawler_error resolves and keeps its reason ... [0m[32mok[0m [0m[38;5;245m(111µs)[0m
+Crawl.wait: a DONE crawl with is_success false rejects with its stop reason ... [0m[32mok[0m [0m[38;5;245m(268µs)[0m
+crawlUrls: GET /crawl/{uuid}/urls parses streaming text (visited) ... [0m[32mok[0m [0m[38;5;245m(782µs)[0m
+crawlUrls: parses url,reason for failed status ... [0m[32mok[0m [0m[38;5;245m(254µs)[0m
+crawlUrls: empty body yields empty urls array ... [0m[32mok[0m [0m[38;5;245m(247µs)[0m
+crawlUrls: JSON error envelope throws ScrapflyCrawlerError ... [0m[32mok[0m [0m[38;5;245m(305µs)[0m
+crawlContents: JSON mode returns CrawlerContents ... [0m[32mok[0m [0m[38;5;245m(281µs)[0m
+crawlContents: plain mode returns string ... [0m[32mok[0m [0m[38;5;245m(206µs)[0m
+crawlContents: plain=true without url throws CrawlerConfigError ... [0m[32mok[0m [0m[38;5;245m(526µs)[0m
+crawlContents: strict parsing rejects response missing `contents` ... [0m[32mok[0m [0m[38;5;245m(239µs)[0m
+crawlContentsBatch: parses multipart/related response ... [0m[32mok[0m [0m[38;5;245m(406µs)[0m
+crawlContentsBatch: empty url list throws ... [0m[32mok[0m [0m[38;5;245m(190µs)[0m
+crawlContentsBatch: > 100 urls throws ... [0m[32mok[0m [0m[38;5;245m(112µs)[0m
+crawlArtifact: GET warc returns CrawlerArtifact with bytes ... [0m[32mok[0m [0m[38;5;245m(349µs)[0m
+crawlArtifact: GET har returns CrawlerArtifact ... [0m[32mok[0m [0m[38;5;245m(235µs)[0m
+crawlArtifact: warc with JSON error envelope throws ScrapflyCrawlerError ... [0m[32mok[0m [0m[38;5;245m(233µs)[0m
+crawlCancel: POST /crawl/{uuid}/cancel returns true on success ... [0m[32mok[0m [0m[38;5;245m(233µs)[0m
+crawlCancel: error envelope throws ScrapflyCrawlerError ... [0m[32mok[0m [0m[38;5;245m(250µs)[0m
+client: host override is honored, trailing slashes stripped ... [0m[32mok[0m [0m[38;5;245m(93µs)[0m
+client: host omitted defaults to api.scrapfly.io ... [0m[32mok[0m [0m[38;5;245m(43µs)[0m
+crawlSearch: POSTs the collection body to /crawl/search ... [0m[32mok[0m [0m[38;5;245m(470µs)[0m
+crawlSearch: a single-crawl search is a one-element collection call ... [0m[32mok[0m [0m[38;5;245m(178µs)[0m
+crawlSearch: empty crawl_ids rejected before any request ... [0m[32mok[0m [0m[38;5;245m(196µs)[0m
+crawlSearch: error envelope throws ScrapflyCrawlerError ... [0m[32mok[0m [0m[38;5;245m(147µs)[0m
+crawlPrompt: streams source, token and done frames ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+crawlPrompt: preserves the reported charge 3 ... [0m[32mok[0m [0m[38;5;245m(185µs)[0m
+crawlPrompt: preserves the reported charge 0 ... [0m[32mok[0m [0m[38;5;245m(111µs)[0m
+crawlPrompt: preserves the reported charge null ... [0m[32mok[0m [0m[38;5;245m(93µs)[0m
+crawlPrompt: preserves the reported charge undefined ... [0m[32mok[0m [0m[38;5;245m(110µs)[0m
+crawlPrompt: rejects incomplete stream "" ... [0m[32mok[0m [0m[38;5;245m(280µs)[0m
+crawlPrompt: rejects incomplete stream ":keepalive\n\n" ... [0m[32mok[0m [0m[38;5;245m(142µs)[0m
+crawlPrompt: rejects incomplete stream "event: token\ndata: \"partial\"\n\n" ... [0m[32mok[0m [0m[38;5;245m(117µs)[0m
+crawlPrompt: rejects incomplete stream "event: token\ndata: \"partial\"\n\nevent: done\ndata: {}\n" ... [0m[32mok[0m [0m[38;5;245m(110µs)[0m
+crawlPrompt: an error frame throws mid-stream ... [0m[32mok[0m [0m[38;5;245m(438µs)[0m
+crawlPrompt: an error status throws before streaming ... [0m[32mok[0m [0m[38;5;245m(145µs)[0m
+Crawl: search and prompt delegate to the collection endpoints ... [0m[32mok[0m [0m[38;5;245m(587µs)[0m
+crawlStatus: the search block is parsed when present ... [0m[32mok[0m [0m[38;5;245m(202µs)[0m
+crawlStatus: the search block is null on a crawl without it ... [0m[32mok[0m [0m[38;5;245m(106µs)[0m
+crawlStatus: search and refresh decode through their field whitelists ... [0m[32mok[0m [0m[38;5;245m(245µs)[0m
+parseCrawlerSearchState: accepts both envelope shapes ... [0m[32mok[0m [0m[38;5;245m(68µs)[0m
+crawlRefreshNow: POSTs to /crawl/{uuid}/refresh ... [0m[32mok[0m [0m[38;5;245m(221µs)[0m
+crawlRefreshNow: does not retry after 502 ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+crawlRefreshNow: does not retry after connection reset ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+crawlRefreshSettings: PATCHes only the fields passed ... [0m[32mok[0m [0m[38;5;245m(337µs)[0m
+crawlRefresh: bad input rejected before any request ... [0m[32mok[0m [0m[38;5;245m(239µs)[0m
+crawlRefreshHistory: GETs the timeline newest last ... [0m[32mok[0m [0m[38;5;245m(206µs)[0m
+crawlRefresh: error envelope throws ScrapflyCrawlerError ... [0m[32mok[0m [0m[38;5;245m(178µs)[0m
+Crawl.refresh*: delegate to the client ... [0m[32mok[0m [0m[38;5;245m(309µs)[0m
+parseCrawlerRefreshState: accepts both envelope shapes ... [0m[32mok[0m [0m[38;5;245m(82µs)[0m
+parseCrawlerRefreshState: keeps the two fields only /status sends ... [0m[32mok[0m [0m[38;5;245m(130µs)[0m
+crawlPromptAnswer: sends stream false and returns the whole answer ... [0m[32mok[0m [0m[38;5;245m(272µs)[0m
+crawlExtract: sends the schema and returns typed data ... [0m[32mok[0m [0m[38;5;245m(270µs)[0m
+crawlExtract: ERR::CRAWLER::* error throws ScrapflyCrawlerError ... [0m[32mok[0m [0m[38;5;245m(178µs)[0m
+crawlExtract: an engine failure relayed as a 5xx keeps its code and message ... [0m[32mok[0m [0m[38;5;245m(245µs)[0m
+crawlPromptAnswer: an unreadable 200 body throws instead of returning an empty answer ... [0m[32mok[0m [0m[38;5;245m(122µs)[0m
+crawlExtract and crawlPromptAnswer: invalid arguments rejected before any request ... [0m[32mok[0m [0m[38;5;245m(237µs)[0m
+Crawl.extract and Crawl.promptAnswer call the collection endpoints with the crawl alone ... [0m[32mok[0m [0m[38;5;245m(272µs)[0m
+Crawl.extract and Crawl.promptAnswer reject, never throw, before the crawl started ... [0m[32mok[0m [0m[38;5;245m(136µs)[0m
+[0m[38;5;245mrunning 5 tests from ./__tests__/client/extraction.test.ts[0m
+extract: succeeds ... [0m[32mok[0m [0m[38;5;245m(5ms)[0m
+extract: fails due to invalid config ... [0m[32mok[0m [0m[38;5;245m(893µs)[0m
+extract: fails due to invalid API key ... [0m[32mok[0m [0m[38;5;245m(951µs)[0m
+extract: exposes the missing template error context ... [0m[32mok[0m [0m[38;5;245m(797µs)[0m
+extract: exposes the wire status for an error without an error id ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+[0m[38;5;245mrunning 2 tests from ./__tests__/client/init.test.ts[0m
+client init: success ... [0m[32mok[0m [0m[38;5;245m(802µs)[0m
+client init: invalid key ... [0m[32mok[0m [0m[38;5;245m(460µs)[0m
+[0m[38;5;245mrunning 4 tests from ./__tests__/client/large_object.test.ts[0m
+large object: a JSON clob is its text ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+large object: a JSON clob is its text ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
+large object: an error status raises instead of being returned as the page ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+large object: an error status raises instead of being returned as the page ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+large object: an error answer that is not an API error raises with its status ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+large object: an error answer that is not an API error raises with its status ... [0m[32mok[0m [0m[38;5;245m(676µs)[0m
+large object: the key is added to the query of its URL ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+large object: the key is added to the query of its URL ... [0m[32mok[0m [0m[38;5;245m(345µs)[0m
+[0m[38;5;245mrunning 23 tests from ./__tests__/client/scrape.test.ts[0m
+scrape: GET success ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape: GET success ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
+scrape errors: raises ApiHttpServerError on 500 and success ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises ApiHttpServerError on 500 and success ... [0m[32mok[0m [0m[38;5;245m(937µs)[0m
+scrape errors: raises BadApiKeyError on 401 ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises BadApiKeyError on 401 ... [0m[32mok[0m [0m[38;5;245m(414µs)[0m
+scrape errors: raises TooManyRequests on 429 and success ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises TooManyRequests on 429 and success ... [0m[32mok[0m [0m[38;5;245m(298µs)[0m
+scrape errors: raises ScrapflyScrapeError on ::SCRAPE:: resource and success ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises ScrapflyScrapeError on ::SCRAPE:: resource and success ... [0m[32mok[0m [0m[38;5;245m(341µs)[0m
+scrape errors: raises ScrapflyWebhookError on ::WEBHOOK:: resource and success ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises ScrapflyWebhookError on ::WEBHOOK:: resource and success ... [0m[32mok[0m [0m[38;5;245m(301µs)[0m
+scrape errors: raises ScrapflyProxyError on ERR::PROXY::POOL_NOT_FOUND resource and success ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises ScrapflyProxyError on ERR::PROXY::POOL_NOT_FOUND resource and success ... [0m[32mok[0m [0m[38;5;245m(306µs)[0m
+scrape errors: raises ScrapflyScheduleError on ERR::SCHEDULE::DISABLED resource and success ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises ScrapflyScheduleError on ERR::SCHEDULE::DISABLED resource and success ... [0m[32mok[0m [0m[38;5;245m(375µs)[0m
+scrape errors: raises ScrapflyAspError on ERR::ASP::SHIELD_ERROR resource and success ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises ScrapflyAspError on ERR::ASP::SHIELD_ERROR resource and success ... [0m[32mok[0m [0m[38;5;245m(354µs)[0m
+scrape errors: ScrapflyUnblockerError is an alias of ScrapflyAspError ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: ScrapflyUnblockerError is an alias of ScrapflyAspError ... [0m[32mok[0m [0m[38;5;245m(380µs)[0m
+scrape errors: raises ScrapflySessionError on ERR::SESSION::CONCURRENT_ACCESS resource and success ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises ScrapflySessionError on ERR::SESSION::CONCURRENT_ACCESS resource and success ... [0m[32mok[0m [0m[38;5;245m(330µs)[0m
+scrape errors: raises ApiHttpClientError on success and unknown status ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises ApiHttpClientError on success and unknown status ... [0m[32mok[0m [0m[38;5;245m(299µs)[0m
+scrape errors: raises UpstreamHttpServerError on failure, ERR::SCRAPE::BAD_UPSTREAM_RESPONSE and >=500 ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises UpstreamHttpServerError on failure, ERR::SCRAPE::BAD_UPSTREAM_RESPONSE and >=500 ... [0m[32mok[0m [0m[38;5;245m(278µs)[0m
+scrape errors: raises UpstreamHttpClientError on failure, ERR::SCRAPE::BAD_UPSTREAM_RESPONSE and 4xx status ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises UpstreamHttpClientError on failure, ERR::SCRAPE::BAD_UPSTREAM_RESPONSE and 4xx status ... [0m[32mok[0m [0m[38;5;245m(198µs)[0m
+scrape errors: raises resource exceptions on failure ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+scrape log url:  123
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+scrape log url:  123
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises resource exceptions on failure ... [0m[32mok[0m [0m[38;5;245m(816µs)[0m
+scrape errors: raises ScrapflyError on unhandled failure ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: raises ScrapflyError on unhandled failure ... [0m[32mok[0m [0m[38;5;245m(240µs)[0m
+scrape errors: account retrieval status unhandled code (e.g. 404) ...
+[0m[38;5;245m------- post-test output -------[0m
+retrieving account info
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: account retrieval status unhandled code (e.g. 404) ... [0m[32mok[0m [0m[38;5;245m(270µs)[0m
+scrape errors: account retrieval bad api key (status 401) ...
+[0m[38;5;245m------- post-test output -------[0m
+retrieving account info
+[0m[38;5;245m----- post-test output end -----[0m
+scrape errors: account retrieval bad api key (status 401) ... [0m[32mok[0m [0m[38;5;245m(186µs)[0m
+concurrent scrape: success with explicit concurrency ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/status/200" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: "GET", url: "https://httpbin.dev/status/200" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: "GET", url: "https://httpbin.dev/status/200" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: "GET", url: "https://httpbin.dev/status/200" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: "GET", url: "https://httpbin.dev/status/200" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F200
+scrape log url:  123
+scraping { method: "GET", url: "https://httpbin.dev/status/400" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F200
+scrape log url:  123
+scraping { method: "GET", url: "https://httpbin.dev/status/400" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F200
+scrape log url:  123
+scraping { method: "GET", url: "https://httpbin.dev/status/400" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F200
+scrape log url:  123
+scraping { method: "GET", url: "https://httpbin.dev/status/400" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F200
+scrape log url:  123
+scraping { method: "GET", url: "https://httpbin.dev/status/400" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F400
+scrape log url:  123
+concurrently scraping 4/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F400
+scrape log url:  123
+concurrently scraping 3/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F400
+scrape log url:  123
+concurrently scraping 2/10}
+scrape log url:  123
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F400
+concurrently scraping 1/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F400
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+concurrent scrape: success with explicit concurrency ... [0m[32mok[0m [0m[38;5;245m(215ms)[0m
+scrape client: unblocker reaches the wire as asp, never as unblocker ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape client: unblocker reaches the wire as asp, never as unblocker ... [0m[32mok[0m [0m[38;5;245m(539µs)[0m
+scrape client: the off toggle omits the key under either name ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+scrape log url:  123
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape client: the off toggle omits the key under either name ... [0m[32mok[0m [0m[38;5;245m(325µs)[0m
+scrape client: the whole request URL is identical under both names ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: "GET", url: "https://httpbin.dev/json" }
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape client: the whole request URL is identical under both names ... [0m[32mok[0m [0m[38;5;245m(459µs)[0m
+scrape: a scrape queued for a webhook is returned ...
+[0m[38;5;245m------- post-test output -------[0m
+scraping { method: "GET", url: "https://web-scraping.dev/product/1" }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+[0m[38;5;245m----- post-test output end -----[0m
+scrape: a scrape queued for a webhook is returned ... [0m[32mok[0m [0m[38;5;245m(392µs)[0m
+[0m[38;5;245mrunning 14 tests from ./__tests__/client/screenshot.test.ts[0m
+screenshot: succeeds ... [0m[32mok[0m [0m[38;5;245m(4ms)[0m
+screenshot: fails due to failing upstream response ... [0m[32mok[0m [0m[38;5;245m(507µs)[0m
+screenshot: fails to non html/text web page ... [0m[32mok[0m [0m[38;5;245m(229µs)[0m
+screenshot: enqueued for a webhook returns its job and no image ... [0m[32mok[0m [0m[38;5;245m(292µs)[0m
+screenshot: saving writes the image into its directory, made when missing ... [0m[32mok[0m [0m[38;5;245m(8ms)[0m
+screenshot: saving one enqueued for a webhook is refused ... [0m[32mok[0m [0m[38;5;245m(592µs)[0m
+screenshot: any other 201 is an error ... [0m[32mok[0m [0m[38;5;245m(595µs)[0m
+screenshot: the 201 of a webhook is read whatever its content type ... [0m[32mok[0m [0m[38;5;245m(186µs)[0m
+screenshot: JSON answered with a 200 is an error ... [0m[32mok[0m [0m[38;5;245m(191µs)[0m
+screenshot: a 401 answered with a charset is a bad API key ... [0m[32mok[0m [0m[38;5;245m(193µs)[0m
+screenshot: a 401 whose body is not JSON is a bad API key ... [0m[32mok[0m [0m[38;5;245m(182µs)[0m
+screenshot: an empty error body says its status ... [0m[32mok[0m [0m[38;5;245m(272µs)[0m
+screenshot: an error body that is not JSON under a JSON content type is a screenshot error ... [0m[32mok[0m [0m[38;5;245m(134µs)[0m
+screenshot: an image has no job ... [0m[32mok[0m [0m[38;5;245m(174µs)[0m
+[0m[38;5;245mrunning 5 tests from ./__tests__/client/screenshot_metadata.test.ts[0m
+client.screenshot: PNG/JPEG/WebP responses expose content metadata ... [0m[32mok[0m [0m[38;5;245m(10ms)[0m
+client.screenshot: a truncated image rejects with a code and the upstream id ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+client.screenshot: JPEG bytes served as image/png fail FORMAT_MISMATCH ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+client.screenshot: non-image and empty 200 bodies fail with NOT_AN_IMAGE / EMPTY_IMAGE ... [0m[32mok[0m [0m[38;5;245m(637µs)[0m
+client.screenshot: a webhook enqueue still carries no image metadata ... [0m[32mok[0m [0m[38;5;245m(339µs)[0m
+[0m[38;5;245mrunning 1 test from ./__tests__/config/cloud_browser_network_policy.test.ts[0m
+BrowserConfig sends only the selected network rules ... [0m[32mok[0m [0m[38;5;245m(11ms)[0m
+[0m[38;5;245mrunning 1 test from ./__tests__/config/cloud_browser_share_cdp.test.ts[0m
+BrowserConfig sends share_cdp for a joining client ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+[0m[38;5;245mrunning 2 tests from ./__tests__/config/cloud_browser_vnc.test.ts[0m
+BrowserConfig: vncClientPassword matches server salting ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+BrowserConfig: vncClientPassword rejects when the server would not salt ... [0m[32mok[0m [0m[38;5;245m(475µs)[0m
+[0m[38;5;245mrunning 67 tests from ./__tests__/config/crawler.test.ts[0m
+CrawlerConfig: minimal valid config ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+CrawlerConfig: empty url is rejected ... [0m[32mok[0m [0m[38;5;245m(651µs)[0m
+CrawlerConfig: all common fields round-trip through toApiParams ... [0m[32mok[0m [0m[38;5;245m(285µs)[0m
+CrawlerConfig: accepts axtree content_formats ... [0m[32mok[0m [0m[38;5;245m(77µs)[0m
+parseMultipartRelated: distinguishes axtree from text via X-Scrapfly-Content-Format ... [0m[32mok[0m [0m[38;5;245m(343µs)[0m
+CrawlerConfig: exclude_paths and include_only_paths are mutually exclusive ... [0m[32mok[0m [0m[38;5;245m(102µs)[0m
+CrawlerConfig: rendering_delay bounds are enforced ... [0m[32mok[0m [0m[38;5;245m(124µs)[0m
+CrawlerConfig: delay bounds are enforced ... [0m[32mok[0m [0m[38;5;245m(146µs)[0m
+CrawlerConfig: max_duration bounds are enforced ... [0m[32mok[0m [0m[38;5;245m(98µs)[0m
+CrawlerConfig: cache_ttl bounds are enforced ... [0m[32mok[0m [0m[38;5;245m(158µs)[0m
+CrawlerConfig: max_api_credit cannot be negative ... [0m[32mok[0m [0m[38;5;245m(90µs)[0m
+CrawlerConfig: max array sizes are enforced ... [0m[32mok[0m [0m[38;5;245m(557µs)[0m
+CrawlerConfig: invalid content_formats value is rejected ... [0m[32mok[0m [0m[38;5;245m(132µs)[0m
+CrawlerConfig: invalid webhook_events value is rejected ... [0m[32mok[0m [0m[38;5;245m(94µs)[0m
+CrawlerConfig: unknown option is rejected ... [0m[32mok[0m [0m[38;5;245m(84µs)[0m
+CrawlerConfig: all valid webhook event names accepted ... [0m[32mok[0m [0m[38;5;245m(77µs)[0m
+CrawlerConfig: search serializes to the wire payload ... [0m[32mok[0m [0m[38;5;245m(62µs)[0m
+CrawlerConfig: search is omitted when off ... [0m[32mok[0m [0m[38;5;245m(44µs)[0m
+CrawlerConfig: search survives the validateOptions allowlist ... [0m[32mok[0m [0m[38;5;245m(72µs)[0m
+CrawlerConfig: refresh fields serialize to the wire payload ... [0m[32mok[0m [0m[38;5;245m(67µs)[0m
+CrawlerConfig: refresh fields are omitted when off ... [0m[32mok[0m [0m[38;5;245m(38µs)[0m
+CrawlerConfig: refresh without an interval uses the server period ... [0m[32mok[0m [0m[38;5;245m(51µs)[0m
+CrawlerConfig: refresh survives the validateOptions allowlist ... [0m[32mok[0m [0m[38;5;245m(73µs)[0m
+CrawlerConfig: refresh_interval outside the bounds is refused ... [0m[32mok[0m [0m[38;5;245m(178µs)[0m
+CrawlerConfig: refresh_interval without refresh is refused ... [0m[32mok[0m [0m[38;5;245m(89µs)[0m
+CrawlerConfig: unblocker is serialized as asp ... [0m[32mok[0m [0m[38;5;245m(96µs)[0m
+CrawlerConfig: unblocker false omits the key, as in every other SDK ... [0m[32mok[0m [0m[38;5;245m(81µs)[0m
+CrawlerConfig: explicit asp wins over unblocker ... [0m[32mok[0m [0m[38;5;245m(85µs)[0m
+CrawlerConfig: neither name supplied stays unset ... [0m[32mok[0m [0m[38;5;245m(39µs)[0m
+CrawlerConfig: unblocker and asp are one value after construction ... [0m[32mok[0m [0m[38;5;245m(42µs)[0m
+parity: asp and unblocker emit byte-identical bodies (enabled) ... [0m[32mok[0m [0m[38;5;245m(366µs)[0m
+parity: asp and unblocker emit byte-identical bodies (disabled) ... [0m[32mok[0m [0m[38;5;245m(215µs)[0m
+parity: asp and unblocker leave identical stored state ... [0m[32mok[0m [0m[38;5;245m(272µs)[0m
+truth table (crawler, minimal): neither supplied ... [0m[32mok[0m [0m[38;5;245m(111µs)[0m
+truth table (crawler, loaded): neither supplied ... [0m[32mok[0m [0m[38;5;245m(144µs)[0m
+truth table (crawler, minimal): unblocker only, true ... [0m[32mok[0m [0m[38;5;245m(41µs)[0m
+truth table (crawler, loaded): unblocker only, true ... [0m[32mok[0m [0m[38;5;245m(61µs)[0m
+truth table (crawler, minimal): unblocker only, false ... [0m[32mok[0m [0m[38;5;245m(48µs)[0m
+truth table (crawler, loaded): unblocker only, false ... [0m[32mok[0m [0m[38;5;245m(75µs)[0m
+truth table (crawler, minimal): asp only, true ... [0m[32mok[0m [0m[38;5;245m(41µs)[0m
+truth table (crawler, loaded): asp only, true ... [0m[32mok[0m [0m[38;5;245m(51µs)[0m
+truth table (crawler, minimal): asp only, false ... [0m[32mok[0m [0m[38;5;245m(26µs)[0m
+truth table (crawler, loaded): asp only, false ... [0m[32mok[0m [0m[38;5;245m(47µs)[0m
+truth table (crawler, minimal): both true (agree) ... [0m[32mok[0m [0m[38;5;245m(27µs)[0m
+truth table (crawler, loaded): both true (agree) ... [0m[32mok[0m [0m[38;5;245m(72µs)[0m
+truth table (crawler, minimal): both false (agree) ... [0m[32mok[0m [0m[38;5;245m(37µs)[0m
+truth table (crawler, loaded): both false (agree) ... [0m[32mok[0m [0m[38;5;245m(40µs)[0m
+truth table (crawler, minimal): conflict asp=false unblocker=true -> asp wins, off ... [0m[32mok[0m [0m[38;5;245m(25µs)[0m
+truth table (crawler, loaded): conflict asp=false unblocker=true -> asp wins, off ... [0m[32mok[0m [0m[38;5;245m(58µs)[0m
+truth table (crawler, minimal): conflict asp=true unblocker=false -> asp wins, on ... [0m[32mok[0m [0m[38;5;245m(70µs)[0m
+truth table (crawler, loaded): conflict asp=true unblocker=false -> asp wins, on ... [0m[32mok[0m [0m[38;5;245m(85µs)[0m
+truth table (crawler, minimal): asp: undefined is not supplied, unblocker decides ... [0m[32mok[0m [0m[38;5;245m(41µs)[0m
+truth table (crawler, loaded): asp: undefined is not supplied, unblocker decides ... [0m[32mok[0m [0m[38;5;245m(72µs)[0m
+truth table (crawler): rows with the same outcome are indistinguishable ... [0m[32mok[0m [0m[38;5;245m(964µs)[0m
+truth table (crawler): neither supplied ... [0m[32mok[0m [0m[38;5;245m(110µs)[0m
+truth table (crawler): unblocker only, true ... [0m[32mok[0m [0m[38;5;245m(30µs)[0m
+truth table (crawler): unblocker only, false ... [0m[32mok[0m [0m[38;5;245m(20µs)[0m
+truth table (crawler): asp only, true ... [0m[32mok[0m [0m[38;5;245m(55µs)[0m
+truth table (crawler): asp only, false ... [0m[32mok[0m [0m[38;5;245m(14µs)[0m
+truth table (crawler): both true (agree) ... [0m[32mok[0m [0m[38;5;245m(19µs)[0m
+truth table (crawler): both false (agree) ... [0m[32mok[0m [0m[38;5;245m(19µs)[0m
+truth table (crawler): conflict asp=false unblocker=true -> asp wins, off ... [0m[32mok[0m [0m[38;5;245m(25µs)[0m
+truth table (crawler): conflict asp=true unblocker=false -> asp wins, on ... [0m[32mok[0m [0m[38;5;245m(20µs)[0m
+truth table (crawler): asp: undefined is not supplied, unblocker decides ... [0m[32mok[0m [0m[38;5;245m(25µs)[0m
+parity: validateOptions accepts each name on its own ... [0m[32mok[0m [0m[38;5;245m(157µs)[0m
+parity: post-construction mutation agrees in both directions ... [0m[32mok[0m [0m[38;5;245m(59µs)[0m
+parity: mutating either name converges on identical bodies ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+[0m[38;5;245mrunning 11 tests from ./__tests__/config/extraction.test.ts[0m
+extractionconfig loads ... [0m[32mok[0m [0m[38;5;245m(6ms)[0m
+extractionconfig throws on unknown options ... [0m[32mok[0m [0m[38;5;245m(736µs)[0m
+url param generation: basic config ... [0m[32mok[0m [0m[38;5;245m(204µs)[0m
+url param generation: sets url ... [0m[32mok[0m [0m[38;5;245m(123µs)[0m
+url param generation: sets charset ... [0m[32mok[0m [0m[38;5;245m(91µs)[0m
+url param generation: sets extraction_template ... [0m[32mok[0m [0m[38;5;245m(71µs)[0m
+url param generation: sets extraction_ephemeral_template ... [0m[32mok[0m [0m[38;5;245m(296µs)[0m
+url param generation: sets extraction_prompt ... [0m[32mok[0m [0m[38;5;245m(72µs)[0m
+url param generation: sets extraction_model ... [0m[32mok[0m [0m[38;5;245m(68µs)[0m
+url param generation: fails to missing compression state with declared compression format ... [0m[32mok[0m [0m[38;5;245m(159µs)[0m
+url param generation: fails to unsupported auto compression format ... [0m[32mok[0m [0m[38;5;245m(88µs)[0m
+[0m[38;5;245mrunning 10 tests from ./__tests__/config/proxy_pool.test.ts[0m
+proxy pools: statics carry the wire values, legacy names kept ... [0m[32mok[0m [0m[38;5;245m(835µs)[0m
+proxy pools: a pool goes out as proxy_pool with no asp key ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+proxy pools: a pool goes out as proxy_pool with no asp key ... [0m[32mok[0m [0m[38;5;245m(676µs)[0m
+proxy pools: the crawler sends the pool as proxy_pool with no asp key ... [0m[32mok[0m [0m[38;5;245m(296µs)[0m
+proxy pools: no proxy_pool is sent unless one is set ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+proxy pools: no proxy_pool is sent unless one is set ... [0m[32mok[0m [0m[38;5;245m(92µs)[0m
+proxy pools: a legacy pool name goes out on its own ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+proxy pools: a legacy pool name goes out on its own ... [0m[32mok[0m [0m[38;5;245m(87µs)[0m
+proxy pools: a legacy pool with unblocker is unchanged ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+proxy pools: a legacy pool with unblocker is unchanged ... [0m[32mok[0m [0m[38;5;245m(83µs)[0m
+proxy pools: a screenshot sends its pool as proxy_pool ... [0m[32mok[0m [0m[38;5;245m(178µs)[0m
+proxy pools: a screenshot without a pool leaves the API defaults ... [0m[32mok[0m [0m[38;5;245m(72µs)[0m
+proxy pools: the answer names the pool, with no unblocker_tier ... [0m[32mok[0m [0m[38;5;245m(20ms)[0m
+proxy pools: context.proxy declares no tier field ... [0m[32mok[0m [0m[38;5;245m(137µs)[0m
+[0m[38;5;245mrunning 88 tests from ./__tests__/config/scrape.test.ts[0m
+scrapeconfig loads ... [0m[32mok[0m [0m[38;5;245m(635µs)[0m
+scrapeconfig throws on unknown options ... [0m[32mok[0m [0m[38;5;245m(609µs)[0m
+scrapeconfig allowed methods ... [0m[32mok[0m [0m[38;5;245m(123µs)[0m
+scrapeconfig defaults ... [0m[32mok[0m [0m[38;5;245m(67µs)[0m
+scrapeconfig POST/PUT/PATCH data->body conversion defaults to form ... [0m[32mok[0m [0m[38;5;245m(275µs)[0m
+scrapeconfig POST/PUT/PATCH data->body conversion as json ... [0m[32mok[0m [0m[38;5;245m(153µs)[0m
+scrapeconfig POST/PUT/PATCH body defaults as content-type text/plain ... [0m[32mok[0m [0m[38;5;245m(68µs)[0m
+scrapeconfig POST/PUT/PATCH body does not override content-type when set ... [0m[32mok[0m [0m[38;5;245m(62µs)[0m
+scrapeconfig POST/PUT/PATCH data encodes when formdata content-type is set ... [0m[32mok[0m [0m[38;5;245m(80µs)[0m
+scrapeconfig POST/PUT/PATCH data throws when unsupported content-type is set ... [0m[32mok[0m [0m[38;5;245m(112µs)[0m
+config invalid: data and body set together ... [0m[32mok[0m [0m[38;5;245m(109µs)[0m
+url param generation: basic config ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: basic config ... [0m[32mok[0m [0m[38;5;245m(476µs)[0m
+url param generation: country keeps formatting as is ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: country keeps formatting as is ... [0m[32mok[0m [0m[38;5;245m(138µs)[0m
+url param generation: headers formatted as headers[key]=value ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: headers formatted as headers[key]=value ... [0m[32mok[0m [0m[38;5;245m(153µs)[0m
+url param generation: headers override duplicates ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: headers override duplicates ... [0m[32mok[0m [0m[38;5;245m(75µs)[0m
+url param generation: headers are not case sensitive ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: headers are not case sensitive ... [0m[32mok[0m [0m[38;5;245m(82µs)[0m
+url param generation: cookies added to Cookie header ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: cookies added to Cookie header ... [0m[32mok[0m [0m[38;5;245m(143µs)[0m
+url param generation: cookies extend Cookie header ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: cookies extend Cookie header ... [0m[32mok[0m [0m[38;5;245m(107µs)[0m
+url param generation: complex urls pass as is ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: complex urls pass as is ... [0m[32mok[0m [0m[38;5;245m(79µs)[0m
+url param generation: screenshots converted to params ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: screenshots converted to params ... [0m[32mok[0m [0m[38;5;245m(92µs)[0m
+url param generation: screenshot flags converted to params ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: screenshot flags converted to params ... [0m[32mok[0m [0m[38;5;245m(106µs)[0m
+url param generation: format options converted to format extension ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: format options converted to format extension ... [0m[32mok[0m [0m[38;5;245m(95µs)[0m
+url param generation: axtree format with format_options ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: axtree format with format_options ... [0m[32mok[0m [0m[38;5;245m(99µs)[0m
+url param generation: asp enables ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: asp enables ... [0m[32mok[0m [0m[38;5;245m(86µs)[0m
+url param generation: unblocker enables and is sent as asp ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: unblocker enables and is sent as asp ... [0m[32mok[0m [0m[38;5;245m(76µs)[0m
+url param generation: unblocker false leaves the feature off ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: unblocker false leaves the feature off ... [0m[32mok[0m [0m[38;5;245m(50µs)[0m
+url param generation: explicit asp wins over unblocker ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: explicit asp wins over unblocker ... [0m[32mok[0m [0m[38;5;245m(101µs)[0m
+scrapeconfig accepts unblocker as a constructor option ... [0m[32mok[0m [0m[38;5;245m(30µs)[0m
+scrapeconfig unblocker and asp are one value after construction ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+scrapeconfig unblocker and asp are one value after construction ... [0m[32mok[0m [0m[38;5;245m(86µs)[0m
+url param generation: dns enables ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: dns enables ... [0m[32mok[0m [0m[38;5;245m(77µs)[0m
+url param generation: ssl enables ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: ssl enables ... [0m[32mok[0m [0m[38;5;245m(67µs)[0m
+url param generation: tags set ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: tags set ... [0m[32mok[0m [0m[38;5;245m(90µs)[0m
+url param generation: format set ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: format set ... [0m[32mok[0m [0m[38;5;245m(63µs)[0m
+url param generation: debug sets ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: debug sets ... [0m[32mok[0m [0m[38;5;245m(57µs)[0m
+url param generation: lang sets ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: lang sets ... [0m[32mok[0m [0m[38;5;245m(59µs)[0m
+url param generation: os sets ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: os sets ... [0m[32mok[0m [0m[38;5;245m(53µs)[0m
+url param generation: proxy_pool sets ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: proxy_pool sets ... [0m[32mok[0m [0m[38;5;245m(89µs)[0m
+url param generation: sets extraction_template ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: sets extraction_template ... [0m[32mok[0m [0m[38;5;245m(72µs)[0m
+url param generation: sets extraction_ephemeral_template ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: sets extraction_ephemeral_template ... [0m[32mok[0m [0m[38;5;245m(300µs)[0m
+url param generation: sets extraction_prompt ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: sets extraction_prompt ... [0m[32mok[0m [0m[38;5;245m(94µs)[0m
+url param generation: sets extraction_model ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: sets extraction_model ... [0m[32mok[0m [0m[38;5;245m(64µs)[0m
+url param generation: session sets ... [0m[32mok[0m [0m[38;5;245m(55µs)[0m
+url param generation: session_sticky_proxy sets ... [0m[32mok[0m [0m[38;5;245m(135µs)[0m
+url param generation: session_sticky_proxy ignored with no session ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: session_sticky_proxy ignored with no session ... [0m[32mok[0m [0m[38;5;245m(141µs)[0m
+url param generation: session_sticky_proxy defaults to true ... [0m[32mok[0m [0m[38;5;245m(45µs)[0m
+url param generation: session_sticky_proxy=false is sent explicitly ... [0m[32mok[0m [0m[38;5;245m(82µs)[0m
+url param generation: correlation id sets ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: correlation id sets ... [0m[32mok[0m [0m[38;5;245m(96µs)[0m
+url param generation: webhook enables ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: webhook enables ... [0m[32mok[0m [0m[38;5;245m(66µs)[0m
+url param generation: timeout enables ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: timeout enables ... [0m[32mok[0m [0m[38;5;245m(123µs)[0m
+url param generation: retry disables ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: retry disables ... [0m[32mok[0m [0m[38;5;245m(108µs)[0m
+url param generation: cache enables ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: cache enables ... [0m[32mok[0m [0m[38;5;245m(92µs)[0m
+url param generation: auto_scroll enables ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: auto_scroll enables ... [0m[32mok[0m [0m[38;5;245m(98µs)[0m
+url param generation: wait_for_selector sets ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: wait_for_selector sets ... [0m[32mok[0m [0m[38;5;245m(77µs)[0m
+url param generation: rendering_wait sets ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: rendering_wait sets ... [0m[32mok[0m [0m[38;5;245m(77µs)[0m
+url param generation: rendering_wait sets ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: rendering_wait sets ... [0m[32mok[0m [0m[38;5;245m(56µs)[0m
+url param generation: rendering_wait sets ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: rendering_wait sets ... [0m[32mok[0m [0m[38;5;245m(48µs)[0m
+url param generation: render_js optionals ignored when disabled ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "wait_for_selector" is ignored. Works only if render_js is enabled
+Params "screenshots" is ignored. Works only if render_js is enabled
+Params "js_scenario" is ignored. Works only if render_js is enabled
+Params "js" is ignored. Works only if render_js is enabled
+Params "rendering_wait" is ignored. Works only if render_js is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: render_js optionals ignored when disabled ... [0m[32mok[0m [0m[38;5;245m(174µs)[0m
+url param generation: cache args are ignored when cache disabled ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "cache_clear" is ignored. Works only if cache is enabled
+Params "cache_ttl" is ignored. Works only if cache is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: cache args are ignored when cache disabled ... [0m[32mok[0m [0m[38;5;245m(120µs)[0m
+url param generation: js encodes ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: js encodes ... [0m[32mok[0m [0m[38;5;245m(166µs)[0m
+url param generation: js scenario encodes ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: js scenario encodes ... [0m[32mok[0m [0m[38;5;245m(140µs)[0m
+parity: asp and unblocker emit byte-identical params (enabled) ... [0m[32mok[0m [0m[38;5;245m(604µs)[0m
+parity: asp and unblocker emit byte-identical params (disabled) ... [0m[32mok[0m [0m[38;5;245m(702µs)[0m
+parity: asp and unblocker leave identical stored state ... [0m[32mok[0m [0m[38;5;245m(355µs)[0m
+truth table (scrape, minimal): neither supplied ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape, minimal): neither supplied ... [0m[32mok[0m [0m[38;5;245m(136µs)[0m
+truth table (scrape, loaded): neither supplied ... [0m[32mok[0m [0m[38;5;245m(153µs)[0m
+truth table (scrape, minimal): unblocker only, true ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape, minimal): unblocker only, true ... [0m[32mok[0m [0m[38;5;245m(81µs)[0m
+truth table (scrape, loaded): unblocker only, true ... [0m[32mok[0m [0m[38;5;245m(153µs)[0m
+truth table (scrape, minimal): unblocker only, false ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape, minimal): unblocker only, false ... [0m[32mok[0m [0m[38;5;245m(52µs)[0m
+truth table (scrape, loaded): unblocker only, false ... [0m[32mok[0m [0m[38;5;245m(86µs)[0m
+truth table (scrape, minimal): asp only, true ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape, minimal): asp only, true ... [0m[32mok[0m [0m[38;5;245m(49µs)[0m
+truth table (scrape, loaded): asp only, true ... [0m[32mok[0m [0m[38;5;245m(68µs)[0m
+truth table (scrape, minimal): asp only, false ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape, minimal): asp only, false ... [0m[32mok[0m [0m[38;5;245m(52µs)[0m
+truth table (scrape, loaded): asp only, false ... [0m[32mok[0m [0m[38;5;245m(86µs)[0m
+truth table (scrape, minimal): both true (agree) ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape, minimal): both true (agree) ... [0m[32mok[0m [0m[38;5;245m(52µs)[0m
+truth table (scrape, loaded): both true (agree) ... [0m[32mok[0m [0m[38;5;245m(81µs)[0m
+truth table (scrape, minimal): both false (agree) ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape, minimal): both false (agree) ... [0m[32mok[0m [0m[38;5;245m(53µs)[0m
+truth table (scrape, loaded): both false (agree) ... [0m[32mok[0m [0m[38;5;245m(69µs)[0m
+truth table (scrape, minimal): conflict asp=false unblocker=true -> asp wins, off ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape, minimal): conflict asp=false unblocker=true -> asp wins, off ... [0m[32mok[0m [0m[38;5;245m(40µs)[0m
+truth table (scrape, loaded): conflict asp=false unblocker=true -> asp wins, off ... [0m[32mok[0m [0m[38;5;245m(75µs)[0m
+truth table (scrape, minimal): conflict asp=true unblocker=false -> asp wins, on ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape, minimal): conflict asp=true unblocker=false -> asp wins, on ... [0m[32mok[0m [0m[38;5;245m(46µs)[0m
+truth table (scrape, loaded): conflict asp=true unblocker=false -> asp wins, on ... [0m[32mok[0m [0m[38;5;245m(66µs)[0m
+truth table (scrape, minimal): asp: undefined is not supplied, unblocker decides ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape, minimal): asp: undefined is not supplied, unblocker decides ... [0m[32mok[0m [0m[38;5;245m(76µs)[0m
+truth table (scrape, loaded): asp: undefined is not supplied, unblocker decides ... [0m[32mok[0m [0m[38;5;245m(72µs)[0m
+truth table (scrape): every off row emits the same params ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+truth table (scrape): every off row emits the same params ... [0m[32mok[0m [0m[38;5;245m(238µs)[0m
+truth table (scrape): rows with the same outcome are indistinguishable ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+parity: validateOptions accepts each name on its own ... [0m[32mok[0m [0m[38;5;245m(201µs)[0m
+parity: post-construction mutation agrees in both directions ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+parity: post-construction mutation agrees in both directions ... [0m[32mok[0m [0m[38;5;245m(145µs)[0m
+parity: mutating either name converges on identical params ... [0m[32mok[0m [0m[38;5;245m(726µs)[0m
+[0m[38;5;245mrunning 20 tests from ./__tests__/config/screenshot.test.ts[0m
+screenshotconfig loads ... [0m[32mok[0m [0m[38;5;245m(516µs)[0m
+screenshotconfig throws on unknown options ... [0m[32mok[0m [0m[38;5;245m(517µs)[0m
+config invalid: sets invalid format ... [0m[32mok[0m [0m[38;5;245m(110µs)[0m
+config invalid: sets invalid options ... [0m[32mok[0m [0m[38;5;245m(89µs)[0m
+url param generation: basic config ... [0m[32mok[0m [0m[38;5;245m(405µs)[0m
+url param generation: sets format ... [0m[32mok[0m [0m[38;5;245m(86µs)[0m
+url param generation: sets capture ... [0m[32mok[0m [0m[38;5;245m(67µs)[0m
+url param generation: sets resolution ... [0m[32mok[0m [0m[38;5;245m(60µs)[0m
+url param generation: sets country ... [0m[32mok[0m [0m[38;5;245m(85µs)[0m
+url param generation: sets timeout ... [0m[32mok[0m [0m[38;5;245m(62µs)[0m
+url param generation: sets rendering_wait ... [0m[32mok[0m [0m[38;5;245m(90µs)[0m
+url param generation: sets wait_for_selector ... [0m[32mok[0m [0m[38;5;245m(84µs)[0m
+url param generation: sets options ... [0m[32mok[0m [0m[38;5;245m(67µs)[0m
+url param generation: sets auto_scroll ... [0m[32mok[0m [0m[38;5;245m(101µs)[0m
+url param generation: sets js ... [0m[32mok[0m [0m[38;5;245m(252µs)[0m
+url param generation: sets cache ... [0m[32mok[0m [0m[38;5;245m(83µs)[0m
+url param generation: sets cache_ttl ... [0m[32mok[0m [0m[38;5;245m(84µs)[0m
+url param generation: sets cache_clear ... [0m[32mok[0m [0m[38;5;245m(52µs)[0m
+url param generation: ignores cache_ttl and cache_clear with cache disabled ...
+[0m[38;5;245m------- post-test output -------[0m
+Params "cache_ttl" is ignored. Works only if cache is enabled
+Params "cache_clear" is ignored. Works only if cache is enabled
+[0m[38;5;245m----- post-test output end -----[0m
+url param generation: ignores cache_ttl and cache_clear with cache disabled ... [0m[32mok[0m [0m[38;5;245m(214µs)[0m
+url param generation: sets vision_deficiency ... [0m[32mok[0m [0m[38;5;245m(42µs)[0m
+[0m[38;5;245mrunning 2 tests from ./__tests__/docs_exports.test.ts[0m
+docs: every name a snippet imports from the package is exported by src/main.ts ... [0m[32mok[0m [0m[38;5;245m(462ms)[0m
+docs: every member a snippet reads on an imported value exists on it ... [0m[32mok[0m [0m[38;5;245m(10ms)[0m
+[0m[38;5;245mrunning 10 tests from ./__tests__/image_metadata.test.ts[0m
+image metadata: every fixture reports content format, dimensions and exact byte count ... [0m[32mok[0m [0m[38;5;245m(42ms)[0m
+image metadata: streaming parser matches the buffer parser at every chunk boundary ... [0m[32mok[0m [0m[38;5;245m(119ms)[0m
+image metadata: empty, non-image and unsupported content give distinct errors ... [0m[32mok[0m [0m[38;5;245m(908µs)[0m
+image metadata: truncated containers fail with TRUNCATED/INVALID and the file id ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
+image metadata: declared format/dimensions/bytes are checked against content ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
+downloads.inspectBatch: one坏 file does not affect the other files in a mixed batch ... [0m[32mok[0m [0m[38;5;245m(11ms)[0m
+downloads.saveAllWithMetadata: saves good images with metadata and isolates bad files ... [0m[32mok[0m [0m[38;5;245m(29ms)[0m
+downloads.inspect: repeated inspection of one streamed download is stable and closes the handle once ... [0m[32mok[0m [0m[38;5;245m(389ms)[0m
+downloads.inspect: a truncated streamed image fails and still closes its handle ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+parseDownloads still shapes streamed and inline batches as before ... [0m[32mok[0m [0m[38;5;245m(114µs)[0m
+[0m[38;5;245m------- post-test output -------[0m
+skipping crawler-compliance integration tests (set SCRAPFLY_API_KEY to enable)
+[0m[38;5;245m----- post-test output end -----[0m
+[0m[38;5;245mrunning 0 tests from ./__tests__/integration/crawler-compliance.test.ts[0m
+[0m[38;5;245m------- post-test output -------[0m
+skipping crawler integration tests (set SCRAPFLY_API_KEY to enable; pointing at https://api.scrapfly.io by default)
+[0m[38;5;245m----- post-test output end -----[0m
+[0m[38;5;245mrunning 0 tests from ./__tests__/integration/crawler.test.ts[0m
+[0m[38;5;245m------- post-test output -------[0m
+skipping unblocker/asp alias integration tests: set BOTH SCRAPFLY_API_KEY and SCRAPFLY_API_HOST (there is no default host — a non-resolving placeholder would fail rather than skip)
+[0m[38;5;245m----- post-test output end -----[0m
+[0m[38;5;245mrunning 10 tests from ./__tests__/integration/unblocker-alias.test.ts[0m
+integration: leg 1 unblocker=true — API reports the anti-bot ENABLED on a 200 ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+integration: leg 2 asp=true — API reports the anti-bot ENABLED on a 200 ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+integration: legs 1 and 2 are indistinguishable at the API ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+integration: leg 3 unblocker=false — API reports the anti-bot DISABLED on a 200 ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+integration: leg 4 asp=false — API reports the anti-bot DISABLED on a 200 ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+integration: legs 3 and 4 are indistinguishable at the API ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+integration: leg 5 — the API honours a raw `unblocker=true` with no `asp` key ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+integration: the SDK wire key and the API alias reach the same state ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+integration: the outbound query carried asp and never unblocker ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+integration: the matrix cost exactly the advertised number of scrapes ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+[0m[38;5;245mrunning 3 tests from ./__tests__/polyfill.test.ts[0m
+polyfill: mkdir makes a directory and its missing parents, and accepts one that exists ... [0m[32mok[0m [0m[38;5;245m(5ms)[0m
+polyfill: writeFile writes the bytes, over a file that exists ... [0m[32mok[0m [0m[38;5;245m(8ms)[0m
+polyfill: readFileSync reads the bytes of a file ... [0m[32mok[0m [0m[38;5;245m(7ms)[0m
+[0m[38;5;245mrunning 3 tests from ./__tests__/result.test.ts[0m
+cheerio selector lazy loads and caches itself ... [0m[32mok[0m [0m[38;5;245m(51ms)[0m
+cheerio selector loads with case sensitive headers ... [0m[32mok[0m [0m[38;5;245m(4ms)[0m
+throws ContentTypeError when accessing .selector on JSON data ... [0m[32mok[0m [0m[38;5;245m(21ms)[0m
+[0m[38;5;245mrunning 0 tests from ./__tests__/types/crawler_stop_reason.test.ts[0m
+[0m[38;5;245mrunning 1 test from ./__tests__/types/nonstrict.ts[0m
+types: scrape answers the type its config says ... [0m[32mok[0m [0m[38;5;245m(671µs)[0m
+[0m[38;5;245mrunning 1 test from ./__tests__/types/scrape_answer.test.ts[0m
+types: scrape answers the type its config says ... [0m[32mok[0m [0m[38;5;245m(708µs)[0m
+[0m[38;5;245mrunning 1 test from ./__tests__/types/scrape_answer_strict.test.ts[0m
+types: strict mode refuses an unknown option and narrows an unset proxified_response ... [0m[32mok[0m [0m[38;5;245m(847µs)[0m
+[0m[38;5;245mrunning 10 tests from ./__tests__/utils.test.ts[0m
+urlsafe_b64encode should encode a string to base64 ... [0m[32mok[0m [0m[38;5;245m(820µs)[0m
+urlsafe_b64encode multiple + characters should be encoded correctly ... [0m[32mok[0m [0m[38;5;245m(174µs)[0m
+urlsafe_b64encode multiple / characters should be encoded correctly as _ ... [0m[32mok[0m [0m[38;5;245m(97µs)[0m
+urlsafe_b64encode encodes an input of 300 KiB and the text comes back ... [0m[32mok[0m [0m[38;5;245m(23ms)[0m
+fetchRetry: succeeds on first attempt ... [0m[32mok[0m [0m[38;5;245m(5ms)[0m
+fetchRetry: retries on 500 and succeeds ... [0m[32mok[0m [0m[38;5;245m(1s)[0m
+fetchRetry: does not retry 4xx ... [0m[32mok[0m [0m[38;5;245m(337µs)[0m
+fetchRetry: fails after max retries ... [0m[32mok[0m [0m[38;5;245m(2s)[0m
+fetchRetry: fails after max retries on real target ... [0m[32mok[0m [0m[38;5;245m(3s)[0m
+fetchRetry: a transport error does not print the key ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+[0m[38;5;245mrunning 0 tests from ./__tests__/utils.ts[0m
+[0m[38;5;245mrunning 2 tests from ./__tests__/vault.test.ts[0m
+VaultLinkedService.ONE_PASSWORD serializes as the registry discriminator ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+VaultLinkedService has no member beyond the registered provider ... [0m[32mok[0m [0m[38;5;245m(111µs)[0m
+[0m[38;5;245mrunning 4 tests from ./__tests__/webhook.test.ts[0m
+verifySignature ...
+  accepts the uppercase digest Scrapfly sends ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
+  accepts the lowercase digest from the -Lowercase header ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+  rejects an absent header instead of throwing ... [0m[32mok[0m [0m[38;5;245m(0ms)[0m
+  rejects a digest of the wrong length without throwing ... [0m[32mok[0m [0m[38;5;245m(0ms)[0m
+  refuses an empty secret rather than verifying against nothing ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+  rejects a body that was tampered with ... [0m[32mok[0m [0m[38;5;245m(0ms)[0m
+  accepts any secret in the rotation set ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+verifySignature ... [0m[32mok[0m [0m[38;5;245m(6ms)[0m
+ResourceType ...
+  mirrors the resource types Scrapfly sends ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+ResourceType ... [0m[32mok[0m [0m[38;5;245m(508µs)[0m
+createServer ...
+  refuses to start without a signing secret ... [0m[32mok[0m [0m[38;5;245m(0ms)[0m
+createServer ... [0m[32mok[0m [0m[38;5;245m(550µs)[0m
+createServer routing ... [0m[33mignored[0m [0m[38;5;245m(0ms)[0m
+
+[0m[32mok[0m | 375 passed (9 steps) | 0 failed | 11 ignored [0m[38;5;245m(17s)[0m
+
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+[0m[32mTask[0m [0m[36mcheck-types-nonstrict[0m deno check --config __tests__/types/nonstrict.json __tests__/types/nonstrict.ts

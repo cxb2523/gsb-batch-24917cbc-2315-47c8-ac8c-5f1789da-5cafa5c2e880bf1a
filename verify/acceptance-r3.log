@@ -1,0 +1,85 @@
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+
+=== A1: screenshot result metadata (PNG/JPEG/WebP) ===
+  img_png_320x180.png: {"format":"png","mime":"image/png","extension":"png","width":320,"height":180,"bytes":4639,"complete":true,"animated":false}
+  PASS A1 img_png_320x180.png — png 320x180 4639B
+  img_jpg_640x480.jpg: {"format":"jpeg","mime":"image/jpeg","extension":"jpg","width":640,"height":480,"bytes":160344,"complete":true,"animated":false}
+  PASS A1 img_jpg_640x480.jpg — jpeg 640x480 160344B
+  img_webp_320x240.webp: {"format":"webp","mime":"image/webp","extension":"webp","width":320,"height":240,"bytes":3708,"complete":true,"animated":false}
+  PASS A1 img_webp_320x240.webp — webp 320x240 3708B
+
+=== A2: session downloads read/save give the same metadata ===
+  PASS A2 shot.png oracle dims
+  PASS A2 photo.jpg oracle dims
+  PASS A2 anim.gif oracle dims
+  PASS A2 shot.png repeated whole reads stable
+  PASS A2 shot.png read metadata matches oracle
+  PASS A2 shot.png save metadata matches read
+  PASS A2 shot.png re-probe saved file matches
+  PASS A2 shot.png saved bytes identical
+  PASS A2 photo.jpg repeated whole reads stable
+  PASS A2 photo.jpg read metadata matches oracle
+  PASS A2 photo.jpg save metadata matches read
+  PASS A2 photo.jpg re-probe saved file matches
+  PASS A2 photo.jpg saved bytes identical
+  PASS A2 anim.gif repeated whole reads stable
+  PASS A2 anim.gif read metadata matches oracle
+  PASS A2 anim.gif save metadata matches read
+  PASS A2 anim.gif re-probe saved file matches
+  PASS A2 anim.gif saved bytes identical
+
+=== A3: empty / non-image / truncated / mismatch are distinguishable failures ===
+  PASS A3 empty.png — code=EMPTY_IMAGE expected=EMPTY_IMAGE, messageHasId=true
+  PASS A3 notes.txt — code=NOT_AN_IMAGE expected=NOT_AN_IMAGE, messageHasId=true
+  PASS A3 doc.pdf — code=NOT_AN_IMAGE expected=NOT_AN_IMAGE, messageHasId=true
+  PASS A3 cut.png — code=TRUNCATED_IMAGE expected=TRUNCATED_IMAGE, messageHasId=true
+  PASS A3 cut.jpg — code=TRUNCATED_IMAGE expected=TRUNCATED_IMAGE, messageHasId=true
+  PASS A3 lies.png — code=FORMAT_MISMATCH expected=FORMAT_MISMATCH, messageHasId=true
+  PASS A3 failure codes are distinguishable — codes seen: EMPTY_IMAGE, NOT_AN_IMAGE, TRUNCATED_IMAGE, FORMAT_MISMATCH
+
+=== A4: mixed batch — one bad file does not affect others ===
+  PASS A4 all six files reported — got 6
+  PASS A4 good.png ok
+  PASS A4 good.jpg ok
+  PASS A4 broken.png isolated failure — code=TRUNCATED_IMAGE
+  PASS A4 notes.txt NOT_AN_IMAGE
+  PASS A4 lies.png FORMAT_MISMATCH
+  PASS A4 archive.pdf NOT_AN_IMAGE
+
+=== A5: repeated streamed reads stable; handles closed ===
+  PASS A5 round1 repeat metadata equal — 1660x1660 8723484B
+  PASS A5 round1 metadata correct
+  PASS A5 round1 one close per open on cached repeat — opens=1 closes=["handle:big.png"]
+  PASS A5 round1 fresh listing same metadata
+  PASS A5 round1 close count matches open count — opens=2 closes=2
+  PASS A5 round2 repeat metadata equal — 1660x1660 8723484B
+  PASS A5 round2 metadata correct
+  PASS A5 round2 one close per open on cached repeat — opens=1 closes=["handle:big.png"]
+  PASS A5 round2 fresh listing same metadata
+  PASS A5 round2 close count matches open count — opens=2 closes=2
+
+=== A6: 8 MiB image memory — streaming probe vs whole-file assembly (3 rounds each) ===
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+  round 1: stream RSS+75.2MiB external=20.4MiB | naive RSS+94.7MiB external=28.8MiB
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+  round 2: stream RSS+76.8MiB external=20.4MiB | naive RSS+97.2MiB external=28.8MiB
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+  round 3: stream RSS+77.0MiB external=20.4MiB | naive RSS+95.3MiB external=28.8MiB
+  averages: stream RSS+76.3MiB ext=20.4MiB | naive RSS+95.7MiB ext=28.8MiB
+  PASS A6 streaming RSS peak is below whole-file assembly by >= 8 MiB — delta=19.4MiB
+  PASS A6 streaming external buffers stay below the assembled-copy path — stream=20.4MiB naive=28.8MiB
+  PASS A6 streaming RSS delta stays in a reasonable bound (< 120 MiB, includes runtime+fixture harness) — avg=76.3MiB
+  PASS A6 memory rounds stable (stream RSS spread < 25 MiB)
+
+49/49 acceptance checks passed
+ACCEPTANCE VERIFICATION PASSED

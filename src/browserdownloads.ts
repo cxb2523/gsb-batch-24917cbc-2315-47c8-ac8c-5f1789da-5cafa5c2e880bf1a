@@ -16,7 +16,14 @@
  * ```
  */
 import { mkdir, open, stat } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, extname, join } from 'node:path';
+import {
+  type ImageMetadata,
+  type ImageProbeOptions,
+  probeImageFile,
+  probeImageMetadata,
+  probeImageStream,
+} from './imagemetadata.ts';
 
 /** Base64 characters per `IO.read`: an 8 MiB message carrying 6 MiB of the file. */
 export const DEFAULT_CHUNK_SIZE = 8 * 1024 * 1024;
@@ -55,6 +62,16 @@ export class BrowserDownloadError extends Error {
     this.name = 'BrowserDownloadError';
   }
 }
+
+/** Per-file outcome of a batch image inspection: one bad file never blocks the others. */
+export type DownloadInspectionResult =
+  | { name: string; guid?: string; ok: true; metadata: ImageMetadata }
+  | { name: string; guid?: string; ok: false; error: unknown };
+
+/** Per-file outcome of {@link CloudBrowserDownloads.saveAllWithMetadata}. */
+export type SavedDownloadWithMetadata =
+  | { name: string; path: string; ok: true; metadata: ImageMetadata }
+  | { name: string; ok: false; error: unknown };
 
 interface StreamEntry {
   stream: string;
@@ -157,6 +174,12 @@ export interface WaitForOptions {
 export class CloudBrowserDownloads {
   readonly chunkSize: number;
   private readonly sendCommand: CdpSend;
+  /**
+   * Caches the inspection promise per `BrowserDownload` object. A stream handle
+   * is closed after its first read, so repeated inspections of the same listing
+   * entry must replay the same result instead of touching the dead handle.
+   */
+  private readonly inspectionCache = new WeakMap<BrowserDownload, Promise<ImageMetadata>>();
 
   constructor(session: CdpSession | CdpSend, options: CloudBrowserDownloadsOptions = {}) {
     if (typeof session === 'function') {
@@ -262,5 +285,122 @@ export class CloudBrowserDownloads {
       paths.push(await this.save(download, directory));
     }
     return paths;
+  }
+
+  /**
+   * Probe the content-derived image metadata of one download without assembling
+   * the whole file: chunks flow through the bounded-memory streaming parser.
+   *
+   * The download's own name extension is treated as the *declared* format and
+   * compared with the encoding found in the bytes, so a JPEG saved as `.png`
+   * fails with `FORMAT_MISMATCH`; non-images fail with `NOT_AN_IMAGE`; truncated
+   * payloads fail with `TRUNCATED_IMAGE`. Every error message carries the file
+   * name. The CDP stream handle is closed by {@link chunks} on every exit path.
+   *
+   * The result (or rejection) is cached per download object: calling
+   * `inspect` twice on the same listed download returns identical metadata and
+   * never reopens a consumed handle.
+   */
+  inspect(download: BrowserDownload, options: ImageProbeOptions = {}): Promise<ImageMetadata> {
+    let pending = this.inspectionCache.get(download);
+    if (pending === undefined) {
+      pending = this.inspectOnce(download, options);
+      this.inspectionCache.set(download, pending);
+    }
+    return pending;
+  }
+
+  private inspectOnce(download: BrowserDownload, options: ImageProbeOptions): Promise<ImageMetadata> {
+    return probeImageStream(this.chunks(download), {
+      source: options.source ?? download.name,
+      declaredFormat: options.declaredFormat ?? extname(download.name),
+      expectedBytes: options.expectedBytes ?? download.size,
+      expectedWidth: options.expectedWidth,
+      expectedHeight: options.expectedHeight,
+    });
+  }
+
+  /**
+   * Inspect every download of a batch (or the given list) independently. Each
+   * file resolves to an `ok: true` metadata result or an `ok: false` error
+   * result, so one corrupt/non-image file never prevents the others from being
+   * inspected.
+   */
+  async inspectBatch(
+    downloads?: BrowserDownload[],
+    options: ImageProbeOptions = {},
+  ): Promise<DownloadInspectionResult[]> {
+    const items = downloads ?? await this.list();
+    const results: DownloadInspectionResult[] = [];
+    for (const download of items) {
+      try {
+        const metadata = await this.inspect(download, options);
+        results.push({ name: download.name, guid: download.guid, ok: true, metadata });
+      } catch (error) {
+        results.push({ name: download.name, guid: download.guid, ok: false, error });
+      }
+    }
+    return results;
+  }
+
+  /**
+   * Read a download whole (as {@link read}) and probe the assembled bytes,
+   * returning both the bytes and the same content-derived metadata the
+   * streaming {@link inspect} gives.
+   */
+  async readWithMetadata(download: BrowserDownload): Promise<{ bytes: Uint8Array; metadata: ImageMetadata }> {
+    const bytes = await this.read(download);
+    const metadata = probeImageMetadata(bytes, {
+      source: download.name,
+      declaredFormat: extname(download.name),
+      expectedBytes: download.size,
+    });
+    return { bytes, metadata };
+  }
+
+  /**
+   * Save one download to `path` (a file or a directory, the current one by
+   * default) chunk by chunk and then probe the saved file in fixed-size blocks,
+   * returning the target path together with its content-derived metadata.
+   *
+   * Probing the bytes actually written means the metadata describes what is on
+   * disk and keeps memory constant regardless of file size.
+   */
+  async saveWithMetadata(download: BrowserDownload, path?: string): Promise<{ path: string; metadata: ImageMetadata }> {
+    const target = await targetPath(download, path);
+    const file = await open(target, 'w');
+    try {
+      for await (const chunk of this.chunks(download)) {
+        await file.write(chunk);
+      }
+    } finally {
+      await file.close();
+    }
+    const metadata = await probeImageFile(target, {
+      source: download.name,
+      declaredFormat: extname(download.name),
+      expectedBytes: download.size,
+    });
+    return { path: target, metadata };
+  }
+
+  /**
+   * Save every download into `directory` and report each file's path and image
+   * metadata independently. A file that fails to read, write or probe is
+   * reported as `ok: false` without stopping the rest of the batch.
+   */
+  async saveAllWithMetadata(directory = '.'): Promise<SavedDownloadWithMetadata[]> {
+    await mkdir(directory, { recursive: true });
+    const downloads = await this.list();
+    const results: SavedDownloadWithMetadata[] = [];
+    for (const download of downloads) {
+      try {
+        const saved = await this.saveWithMetadata(download, directory);
+        results.push({ name: download.name, path: saved.path, ok: true, metadata: saved.metadata });
+      } catch (error) {
+        results.push({ name: download.name, ok: false, error });
+      }
+    }
+    return results;
   }
 }

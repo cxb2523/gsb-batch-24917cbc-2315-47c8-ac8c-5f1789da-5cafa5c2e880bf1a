@@ -4,8 +4,14 @@ import { ScreenshotConfig } from '../../src/screenshotconfig.ts';
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { stub } from "https://deno.land/std@0.224.0/testing/mock.ts";
 import type { RequestOptions } from '../../src/utils.ts';
-import { mockedStream, responseFactory } from '../utils.ts';
+import { responseFactory } from '../utils.ts';
 import { ScreenshotResult } from '../../src/result.ts';
+
+/** A valid 1x1 PNG (69 bytes); the old fixtures only had `{}` or the 8-byte signature. */
+const PNG_1X1 = Uint8Array.from(
+    atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGO4IycHAALyARlzRAvLAAAAAElFTkSuQmCC'),
+    (c) => c.charCodeAt(0),
+);
 
 Deno.test('screenshot: succeeds', async () => {
     const KEY = '__API_KEY__';
@@ -19,8 +25,7 @@ Deno.test('screenshot: succeeds', async () => {
         assertEquals(configUrl.searchParams.get('key'), KEY);
         assertEquals(configUrl.searchParams.get('url'), url);
         assertEquals(Array.from((configUrl.searchParams as any).keys()), ['key', 'url']);
-        const body = mockedStream();
-        return responseFactory(body, {
+        return new Response(PNG_1X1, {
             status: 200,
             headers: {
                 'content-encoding': 'gzip',
@@ -35,6 +40,17 @@ Deno.test('screenshot: succeeds', async () => {
     assertEquals(result.metadata.extension_name, 'png');
     assertEquals(result.metadata.upstream_url, url);
     assertEquals(result.metadata.upstream_status_code, 200);
+    assertEquals(result.imageMetadata, {
+        format: 'png',
+        mime: 'image/png',
+        extension: 'png',
+        width: 1,
+        height: 1,
+        bytes: PNG_1X1.length,
+        complete: true,
+        animated: false,
+    });
+    assertEquals(result.metadata.image, result.imageMetadata);
     assertEquals(fetchStub.calls.length, 1);
 
     fetchStub.restore();
@@ -120,7 +136,7 @@ Deno.test('screenshot: enqueued for a webhook returns its job and no image', asy
 });
 
 Deno.test('screenshot: saving writes the image into its directory, made when missing', async () => {
-    const image = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+    const image = PNG_1X1;
     const client = new ScrapflyClient({ key: '__API_KEY__' });
     const fetchStub = stub(client, 'fetch', async (): Promise<Response> => {
         return new Response(image, { status: 200, headers: { 'content-type': 'image/png', 'x-scrapfly-upstream-http-code': '200' } });
@@ -132,6 +148,9 @@ Deno.test('screenshot: saving writes the image into its directory, made when mis
         await client.saveScreenshot(result, 'shot', `${dir}/shots/today`);
 
         assertEquals(await Deno.readFile(`${dir}/shots/today/shot.png`), image);
+        assertEquals(result.imageMetadata?.width, 1);
+        assertEquals(result.imageMetadata?.height, 1);
+        assertEquals(result.imageMetadata?.bytes, image.length);
     } finally {
         fetchStub.restore();
         await Deno.remove(dir, { recursive: true });
@@ -202,7 +221,7 @@ Deno.test('screenshot: an error body that is not JSON under a JSON content type 
 Deno.test('screenshot: an image has no job', async () => {
     const client = new ScrapflyClient({ key: '__API_KEY__' });
     const fetchStub = stub(client, 'fetch', async (): Promise<Response> => {
-        return responseFactory(mockedStream(), { status: 200, headers: { 'content-type': 'image/png', 'x-scrapfly-upstream-http-code': '200' } });
+        return new Response(PNG_1X1, { status: 200, headers: { 'content-type': 'image/png', 'x-scrapfly-upstream-http-code': '200' } });
     });
 
     const result = await client.screenshot(new ScreenshotConfig({ url: 'https://web-scraping.dev/product/1' }));
@@ -210,5 +229,8 @@ Deno.test('screenshot: an image has no job', async () => {
     assertEquals(result.job_uuid, null);
     assertEquals(result.metadata.extension_name, 'png');
     assertEquals(result.metadata.upstream_status_code, 200);
+    assertEquals(result.imageMetadata?.format, 'png');
+    assertEquals(result.imageMetadata?.width, 1);
+    assertEquals(result.imageMetadata?.height, 1);
     fetchStub.restore();
 });

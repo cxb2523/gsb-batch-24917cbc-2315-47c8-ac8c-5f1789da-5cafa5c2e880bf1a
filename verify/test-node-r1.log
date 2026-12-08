@@ -1,0 +1,843 @@
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+[0m[32mTask[0m [0m[36mtest-node[0m deno run -A build.ts node
+[0m[33mWarning[0m `"nodeModulesDir": true` is deprecated in Deno 2.0. Use `"nodeModulesDir": "auto"` instead.
+    at file:///D:/workspace/12-09/74475/A/attempt-2/repo/deno.json
+[dnt] Transforming...
+[32mDownload[39m https://deno.land/std@0.224.0/assert/mod.ts
+[32mDownload[39m https://deno.land/std@0.224.0/testing/mock.ts
+[32mDownload[39m https://deno.land/std@0.224.0/testing/bdd.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_almost_equals.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_array_includes.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_equals.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_exists.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_false.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_greater_or_equal.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_greater.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_instance_of.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_is_error.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_less_or_equal.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_less.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_match.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_not_equals.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_not_instance_of.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_not_match.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_not_strict_equals.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_object_match.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_rejects.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_strict_equals.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_string_includes.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert_throws.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assert.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/assertion_error.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/equal.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/fail.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/unimplemented.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/unreachable.ts
+[32mDownload[39m https://deno.land/std@0.224.0/testing/_test_suite.ts
+[32mDownload[39m https://deno.land/std@0.224.0/internal/format.ts
+[32mDownload[39m https://deno.land/std@0.224.0/internal/mod.ts
+[32mDownload[39m https://deno.land/std@0.224.0/fmt/colors.ts
+[32mDownload[39m https://deno.land/std@0.224.0/assert/_constants.ts
+[32mDownload[39m https://deno.land/std@0.224.0/internal/diff.ts
+[32mDownload[39m https://jsr.io/@std/assert/meta.json
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19_meta.json
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/mod.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/almost_equals.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/array_includes.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/equals.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/exists.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/false.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/greater_or_equal.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/greater.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/instance_of.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/is_error.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/less_or_equal.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/less.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/match.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/not_equals.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/not_instance_of.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/not_match.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/not_strict_equals.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/object_match.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/rejects.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/strict_equals.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/string_includes.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/throws.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/assert.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/assertion_error.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/equal.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/fail.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/unimplemented.ts
+[32mDownload[39m https://jsr.io/@std/assert/1.0.19/unreachable.ts
+[32mDownload[39m https://jsr.io/@std/internal/1.0.14/format.ts
+[32mDownload[39m https://jsr.io/@std/internal/1.0.14/build_message.ts
+[32mDownload[39m https://jsr.io/@std/internal/1.0.14/diff.ts
+[32mDownload[39m https://jsr.io/@std/internal/1.0.14/diff_str.ts
+[32mDownload[39m https://jsr.io/@std/internal/1.0.14/styles.ts
+[32mDownload[39m https://jsr.io/@std/internal/1.0.14/types.ts
+[33m[dnt] Specifying `files` for the package.json is not recommended because it will cause the .npmignore file to not be respected.[39m
+[dnt] Building project...
+[dnt] Emitting ESM package...
+[dnt] Running post build action...
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+
+added 42 packages, and audited 43 packages in 10s
+
+17 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+[dnt] Running tests...
+
+> scrapfly-sdk@2.1.0 test
+> node test_runner.js
+
+
+Running tests in [4m./esm/__tests__/browserdownloads.test.js[24m...
+
+test BrowserConfig: downloads_stream is sent on the websocket url ... [32mok[39m
+test parseDownloads: streamed shape lists small files inline and large ones as handles ... [32mok[39m
+test parseDownloads: default shape lists each file once ... [32mok[39m
+test saveAll writes every file and reads a handle in chunks ... [32mok[39m
+test a chunk size off the base64 grid is rounded down ... [32mok[39m
+test a chunk size outside the served range is refused ... [32mok[39m
+test default shape saves without any IO.read ... [32mok[39m
+test a short stream rejects and still closes the handle ... [32mok[39m
+test a failed read still closes the handle ... [32mok[39m
+test stopping early closes the handle ... [32mok[39m
+test a remote name cannot leave the target directory ... [32mok[39m
+test save to an explicit file ... [32mok[39m
+test waitFor resolves once the size settles ... [32mok[39m
+test waitFor rejects on a file never listed ... [32mok[39m
+test a plain function is a session ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/client/batch.test.js[24m...
+
+test scrapeBatch: each config carries its method and body ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test scrapeBatch: a config with a webhook reads its enqueue ack ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/client/crawler.test.js[24m...
+
+test crawl: POST /crawl with JSON body, returns uuid ... [32mok[39m
+test crawl: API returns crawler_uuid (canonical) is preferred over uuid ... [32mok[39m
+test crawl: 401 throws BadApiKeyError ... [32mok[39m
+test crawl: ERR::CRAWLER::* throws ScrapflyCrawlerError ... [32mok[39m
+test crawlStatus: GET /crawl/{uuid}/status returns parsed CrawlerStatus ... [32mok[39m
+test crawlStatus: terminal DONE+success ... [32mok[39m
+test Crawl.wait: a DONE crawl with is_success true stopped on backlog_empty resolves and keeps its reason ... [32mok[39m
+test Crawl.wait: a DONE crawl with is_success true stopped on retry_backlog_only resolves and keeps its reason ... [32mok[39m
+test Crawl.wait: a DONE crawl with is_success true stopped on page_limit resolves and keeps its reason ... [32mok[39m
+test Crawl.wait: a DONE crawl with is_success true stopped on max_duration_reached resolves and keeps its reason ... [32mok[39m
+test Crawl.wait: a DONE crawl with is_success true stopped on max_api_credit resolves and keeps its reason ... [32mok[39m
+test Crawl.wait: a DONE crawl with is_success true stopped on crawler_error resolves and keeps its reason ... [32mok[39m
+test Crawl.wait: a DONE crawl with is_success false rejects with its stop reason ... [32mok[39m
+test crawlUrls: GET /crawl/{uuid}/urls parses streaming text (visited) ... [32mok[39m
+test crawlUrls: parses url,reason for failed status ... [32mok[39m
+test crawlUrls: empty body yields empty urls array ... [32mok[39m
+test crawlUrls: JSON error envelope throws ScrapflyCrawlerError ... [32mok[39m
+test crawlContents: JSON mode returns CrawlerContents ... [32mok[39m
+test crawlContents: plain mode returns string ... [32mok[39m
+test crawlContents: plain=true without url throws CrawlerConfigError ... [32mok[39m
+test crawlContents: strict parsing rejects response missing `contents` ... [32mok[39m
+test crawlContentsBatch: parses multipart/related response ... [32mok[39m
+test crawlContentsBatch: empty url list throws ... [32mok[39m
+test crawlContentsBatch: > 100 urls throws ... [32mok[39m
+test crawlArtifact: GET warc returns CrawlerArtifact with bytes ... [32mok[39m
+test crawlArtifact: GET har returns CrawlerArtifact ... [32mok[39m
+test crawlArtifact: warc with JSON error envelope throws ScrapflyCrawlerError ... [32mok[39m
+test crawlCancel: POST /crawl/{uuid}/cancel returns true on success ... [32mok[39m
+test crawlCancel: error envelope throws ScrapflyCrawlerError ... [32mok[39m
+test client: host override is honored, trailing slashes stripped ... [32mok[39m
+test client: host omitted defaults to api.scrapfly.io ... [32mok[39m
+test crawlSearch: POSTs the collection body to /crawl/search ... [32mok[39m
+test crawlSearch: a single-crawl search is a one-element collection call ... [32mok[39m
+test crawlSearch: empty crawl_ids rejected before any request ... [32mok[39m
+test crawlSearch: error envelope throws ScrapflyCrawlerError ... [32mok[39m
+test crawlPrompt: streams source, token and done frames ... [32mok[39m
+test crawlPrompt: preserves the reported charge 3 ... [32mok[39m
+test crawlPrompt: preserves the reported charge 0 ... [32mok[39m
+test crawlPrompt: preserves the reported charge null ... [32mok[39m
+test crawlPrompt: preserves the reported charge undefined ... [32mok[39m
+test crawlPrompt: rejects incomplete stream "" ... [32mok[39m
+test crawlPrompt: rejects incomplete stream ":keepalive\n\n" ... [32mok[39m
+test crawlPrompt: rejects incomplete stream "event: token\ndata: \"partial\"\n\n" ... [32mok[39m
+test crawlPrompt: rejects incomplete stream "event: token\ndata: \"partial\"\n\nevent: done\ndata: {}\n" ... [32mok[39m
+test crawlPrompt: an error frame throws mid-stream ... [32mok[39m
+test crawlPrompt: an error status throws before streaming ... [32mok[39m
+test Crawl: search and prompt delegate to the collection endpoints ... [32mok[39m
+test crawlStatus: the search block is parsed when present ... [32mok[39m
+test crawlStatus: the search block is null on a crawl without it ... [32mok[39m
+test crawlStatus: search and refresh decode through their field whitelists ... [32mok[39m
+test parseCrawlerSearchState: accepts both envelope shapes ... [32mok[39m
+test crawlRefreshNow: POSTs to /crawl/{uuid}/refresh ... [32mok[39m
+test crawlRefreshNow: does not retry after 502 ... [32mok[39m
+test crawlRefreshNow: does not retry after connection reset ... [32mok[39m
+test crawlRefreshSettings: PATCHes only the fields passed ... [32mok[39m
+test crawlRefresh: bad input rejected before any request ... [32mok[39m
+test crawlRefreshHistory: GETs the timeline newest last ... [32mok[39m
+test crawlRefresh: error envelope throws ScrapflyCrawlerError ... [32mok[39m
+test Crawl.refresh*: delegate to the client ... [32mok[39m
+test parseCrawlerRefreshState: accepts both envelope shapes ... [32mok[39m
+test parseCrawlerRefreshState: keeps the two fields only /status sends ... [32mok[39m
+test crawlPromptAnswer: sends stream false and returns the whole answer ... [32mok[39m
+test crawlExtract: sends the schema and returns typed data ... [32mok[39m
+test crawlExtract: ERR::CRAWLER::* error throws ScrapflyCrawlerError ... [32mok[39m
+test crawlExtract: an engine failure relayed as a 5xx keeps its code and message ... [32mok[39m
+test crawlPromptAnswer: an unreadable 200 body throws instead of returning an empty answer ... [32mok[39m
+test crawlExtract and crawlPromptAnswer: invalid arguments rejected before any request ... [32mok[39m
+test Crawl.extract and Crawl.promptAnswer call the collection endpoints with the crawl alone ... [32mok[39m
+test Crawl.extract and Crawl.promptAnswer reject, never throw, before the crawl started ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/client/extraction.test.js[24m...
+
+test extract: succeeds ... [32mok[39m
+test extract: fails due to invalid config ... [32mok[39m
+test extract: fails due to invalid API key ... [32mok[39m
+test extract: exposes the missing template error context ... [32mok[39m
+test extract: exposes the wire status for an error without an error id ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/client/init.test.js[24m...
+
+test client init: success ... [32mok[39m
+test client init: invalid key ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/client/large_object.test.js[24m...
+
+test large object: a JSON clob is its text ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test large object: an error status raises instead of being returned as the page ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test large object: an error answer that is not an API error raises with its status ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test large object: the key is added to the query of its URL ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/client/scrape.test.js[24m...
+
+test scrape: GET success ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises ApiHttpServerError on 500 and success ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises BadApiKeyError on 401 ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test scrape errors: raises TooManyRequests on 429 and success ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises ScrapflyScrapeError on ::SCRAPE:: resource and success ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises ScrapflyWebhookError on ::WEBHOOK:: resource and success ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises ScrapflyProxyError on ERR::PROXY::POOL_NOT_FOUND resource and success ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises ScrapflyScheduleError on ERR::SCHEDULE::DISABLED resource and success ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises ScrapflyAspError on ERR::ASP::SHIELD_ERROR resource and success ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: ScrapflyUnblockerError is an alias of ScrapflyAspError ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises ScrapflySessionError on ERR::SESSION::CONCURRENT_ACCESS resource and success ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises ApiHttpClientError on success and unknown status ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises UpstreamHttpServerError on failure, ERR::SCRAPE::BAD_UPSTREAM_RESPONSE and >=500 ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises UpstreamHttpClientError on failure, ERR::SCRAPE::BAD_UPSTREAM_RESPONSE and 4xx status ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises resource exceptions on failure ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: raises ScrapflyError on unhandled failure ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape errors: account retrieval status unhandled code (e.g. 404) ...retrieving account info
+ [32mok[39m
+test scrape errors: account retrieval bad api key (status 401) ...retrieving account info
+ [32mok[39m
+test concurrent scrape: success with explicit concurrency ...scraping { method: 'GET', url: 'https://httpbin.dev/status/200' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: 'GET', url: 'https://httpbin.dev/status/200' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: 'GET', url: 'https://httpbin.dev/status/200' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: 'GET', url: 'https://httpbin.dev/status/200' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scraping { method: 'GET', url: 'https://httpbin.dev/status/200' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F200
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/status/400' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F200
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/status/400' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F200
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/status/400' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F200
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/status/400' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F200
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/status/400' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+concurrently scraping 5/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F400
+scrape log url:  123
+concurrently scraping 4/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F400
+scrape log url:  123
+concurrently scraping 3/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F400
+scrape log url:  123
+concurrently scraping 2/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F400
+scrape log url:  123
+concurrently scraping 1/10}
+https://api.scrapfly.io/scrape?key=__API_KEY__&url=https%3A%2F%2Fhttpbin.dev%2Fstatus%2F400
+scrape log url:  123
+ [32mok[39m
+test scrape client: unblocker reaches the wire as asp, never as unblocker ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape client: the off toggle omits the key under either name ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape client: the whole request URL is identical under both names ...scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+scraping { method: 'GET', url: 'https://httpbin.dev/json' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+test scrape: a scrape queued for a webhook is returned ...scraping { method: 'GET', url: 'https://web-scraping.dev/product/1' }
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+scrape log url:  123
+ [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/client/screenshot.test.js[24m...
+
+test screenshot: succeeds ... [32mok[39m
+test screenshot: fails due to failing upstream response ... [32mok[39m
+test screenshot: fails to non html/text web page ... [32mok[39m
+test screenshot: enqueued for a webhook returns its job and no image ... [32mok[39m
+test screenshot: saving writes the image into its directory, made when missing ... [32mok[39m
+test screenshot: saving one enqueued for a webhook is refused ... [32mok[39m
+test screenshot: any other 201 is an error ... [32mok[39m
+test screenshot: the 201 of a webhook is read whatever its content type ... [32mok[39m
+test screenshot: JSON answered with a 200 is an error ... [32mok[39m
+test screenshot: a 401 answered with a charset is a bad API key ... [32mok[39m
+test screenshot: a 401 whose body is not JSON is a bad API key ... [32mok[39m
+test screenshot: an empty error body says its status ... [32mok[39m
+test screenshot: an error body that is not JSON under a JSON content type is a screenshot error ... [32mok[39m
+test screenshot: an image has no job ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/client/screenshot_metadata.test.js[24m...
+
+test client.screenshot: PNG/JPEG/WebP responses expose content metadata ... [32mok[39m
+test client.screenshot: a truncated image rejects with a code and the upstream id ... [32mok[39m
+test client.screenshot: JPEG bytes served as image/png fail FORMAT_MISMATCH ... [32mok[39m
+test client.screenshot: non-image and empty 200 bodies fail with NOT_AN_IMAGE / EMPTY_IMAGE ... [32mok[39m
+test client.screenshot: a webhook enqueue still carries no image metadata ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/config/cloud_browser_network_policy.test.js[24m...
+
+test BrowserConfig sends only the selected network rules ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/config/cloud_browser_share_cdp.test.js[24m...
+
+test BrowserConfig sends share_cdp for a joining client ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/config/cloud_browser_vnc.test.js[24m...
+
+test BrowserConfig: vncClientPassword matches server salting ... [32mok[39m
+test BrowserConfig: vncClientPassword rejects when the server would not salt ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/config/crawler.test.js[24m...
+
+test CrawlerConfig: minimal valid config ... [32mok[39m
+test CrawlerConfig: empty url is rejected ... [32mok[39m
+test CrawlerConfig: all common fields round-trip through toApiParams ... [32mok[39m
+test CrawlerConfig: accepts axtree content_formats ... [32mok[39m
+test parseMultipartRelated: distinguishes axtree from text via X-Scrapfly-Content-Format ... [32mok[39m
+test CrawlerConfig: exclude_paths and include_only_paths are mutually exclusive ... [32mok[39m
+test CrawlerConfig: rendering_delay bounds are enforced ... [32mok[39m
+test CrawlerConfig: delay bounds are enforced ... [32mok[39m
+test CrawlerConfig: max_duration bounds are enforced ... [32mok[39m
+test CrawlerConfig: cache_ttl bounds are enforced ... [32mok[39m
+test CrawlerConfig: max_api_credit cannot be negative ... [32mok[39m
+test CrawlerConfig: max array sizes are enforced ... [32mok[39m
+test CrawlerConfig: invalid content_formats value is rejected ... [32mok[39m
+test CrawlerConfig: invalid webhook_events value is rejected ... [32mok[39m
+test CrawlerConfig: unknown option is rejected ... [32mok[39m
+test CrawlerConfig: all valid webhook event names accepted ... [32mok[39m
+test CrawlerConfig: search serializes to the wire payload ... [32mok[39m
+test CrawlerConfig: search is omitted when off ... [32mok[39m
+test CrawlerConfig: search survives the validateOptions allowlist ... [32mok[39m
+test CrawlerConfig: refresh fields serialize to the wire payload ... [32mok[39m
+test CrawlerConfig: refresh fields are omitted when off ... [32mok[39m
+test CrawlerConfig: refresh without an interval uses the server period ... [32mok[39m
+test CrawlerConfig: refresh survives the validateOptions allowlist ... [32mok[39m
+test CrawlerConfig: refresh_interval outside the bounds is refused ... [32mok[39m
+test CrawlerConfig: refresh_interval without refresh is refused ... [32mok[39m
+test CrawlerConfig: unblocker is serialized as asp ... [32mok[39m
+test CrawlerConfig: unblocker false omits the key, as in every other SDK ... [32mok[39m
+test CrawlerConfig: explicit asp wins over unblocker ... [32mok[39m
+test CrawlerConfig: neither name supplied stays unset ... [32mok[39m
+test CrawlerConfig: unblocker and asp are one value after construction ... [32mok[39m
+test parity: asp and unblocker emit byte-identical bodies (enabled) ... [32mok[39m
+test parity: asp and unblocker emit byte-identical bodies (disabled) ... [32mok[39m
+test parity: asp and unblocker leave identical stored state ... [32mok[39m
+test truth table (crawler, minimal): neither supplied ... [32mok[39m
+test truth table (crawler, loaded): neither supplied ... [32mok[39m
+test truth table (crawler, minimal): unblocker only, true ... [32mok[39m
+test truth table (crawler, loaded): unblocker only, true ... [32mok[39m
+test truth table (crawler, minimal): unblocker only, false ... [32mok[39m
+test truth table (crawler, loaded): unblocker only, false ... [32mok[39m
+test truth table (crawler, minimal): asp only, true ... [32mok[39m
+test truth table (crawler, loaded): asp only, true ... [32mok[39m
+test truth table (crawler, minimal): asp only, false ... [32mok[39m
+test truth table (crawler, loaded): asp only, false ... [32mok[39m
+test truth table (crawler, minimal): both true (agree) ... [32mok[39m
+test truth table (crawler, loaded): both true (agree) ... [32mok[39m
+test truth table (crawler, minimal): both false (agree) ... [32mok[39m
+test truth table (crawler, loaded): both false (agree) ... [32mok[39m
+test truth table (crawler, minimal): conflict asp=false unblocker=true -> asp wins, off ... [32mok[39m
+test truth table (crawler, loaded): conflict asp=false unblocker=true -> asp wins, off ... [32mok[39m
+test truth table (crawler, minimal): conflict asp=true unblocker=false -> asp wins, on ... [32mok[39m
+test truth table (crawler, loaded): conflict asp=true unblocker=false -> asp wins, on ... [32mok[39m
+test truth table (crawler, minimal): asp: undefined is not supplied, unblocker decides ... [32mok[39m
+test truth table (crawler, loaded): asp: undefined is not supplied, unblocker decides ... [32mok[39m
+test truth table (crawler): rows with the same outcome are indistinguishable ... [32mok[39m
+test truth table (crawler): neither supplied ... [32mok[39m
+test truth table (crawler): unblocker only, true ... [32mok[39m
+test truth table (crawler): unblocker only, false ... [32mok[39m
+test truth table (crawler): asp only, true ... [32mok[39m
+test truth table (crawler): asp only, false ... [32mok[39m
+test truth table (crawler): both true (agree) ... [32mok[39m
+test truth table (crawler): both false (agree) ... [32mok[39m
+test truth table (crawler): conflict asp=false unblocker=true -> asp wins, off ... [32mok[39m
+test truth table (crawler): conflict asp=true unblocker=false -> asp wins, on ... [32mok[39m
+test truth table (crawler): asp: undefined is not supplied, unblocker decides ... [32mok[39m
+test parity: validateOptions accepts each name on its own ... [32mok[39m
+test parity: post-construction mutation agrees in both directions ... [32mok[39m
+test parity: mutating either name converges on identical bodies ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/config/extraction.test.js[24m...
+
+test extractionconfig loads ... [32mok[39m
+test extractionconfig throws on unknown options ... [32mok[39m
+test url param generation: basic config ... [32mok[39m
+test url param generation: sets url ... [32mok[39m
+test url param generation: sets charset ... [32mok[39m
+test url param generation: sets extraction_template ... [32mok[39m
+test url param generation: sets extraction_ephemeral_template ... [32mok[39m
+test url param generation: sets extraction_prompt ... [32mok[39m
+test url param generation: sets extraction_model ... [32mok[39m
+test url param generation: fails to missing compression state with declared compression format ... [32mok[39m
+test url param generation: fails to unsupported auto compression format ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/config/proxy_pool.test.js[24m...
+
+test proxy pools: statics carry the wire values, legacy names kept ... [32mok[39m
+test proxy pools: a pool goes out as proxy_pool with no asp key ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test proxy pools: the crawler sends the pool as proxy_pool with no asp key ... [32mok[39m
+test proxy pools: no proxy_pool is sent unless one is set ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test proxy pools: a legacy pool name goes out on its own ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test proxy pools: a legacy pool with unblocker is unchanged ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test proxy pools: a screenshot sends its pool as proxy_pool ... [32mok[39m
+test proxy pools: a screenshot without a pool leaves the API defaults ... [32mok[39m
+test proxy pools: the answer names the pool, with no unblocker_tier ... [32mok[39m
+test proxy pools: context.proxy declares no tier field ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/config/scrape.test.js[24m...
+
+test scrapeconfig loads ... [32mok[39m
+test scrapeconfig throws on unknown options ... [32mok[39m
+test scrapeconfig allowed methods ... [32mok[39m
+test scrapeconfig defaults ... [32mok[39m
+test scrapeconfig POST/PUT/PATCH data->body conversion defaults to form ... [32mok[39m
+test scrapeconfig POST/PUT/PATCH data->body conversion as json ... [32mok[39m
+test scrapeconfig POST/PUT/PATCH body defaults as content-type text/plain ... [32mok[39m
+test scrapeconfig POST/PUT/PATCH body does not override content-type when set ... [32mok[39m
+test scrapeconfig POST/PUT/PATCH data encodes when formdata content-type is set ... [32mok[39m
+test scrapeconfig POST/PUT/PATCH data throws when unsupported content-type is set ... [32mok[39m
+test config invalid: data and body set together ... [32mok[39m
+test url param generation: basic config ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: country keeps formatting as is ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: headers formatted as headers[key]=value ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: headers override duplicates ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: headers are not case sensitive ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: cookies added to Cookie header ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: cookies extend Cookie header ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: complex urls pass as is ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: screenshots converted to params ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: screenshot flags converted to params ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: format options converted to format extension ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: axtree format with format_options ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: asp enables ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: unblocker enables and is sent as asp ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: unblocker false leaves the feature off ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: explicit asp wins over unblocker ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test scrapeconfig accepts unblocker as a constructor option ... [32mok[39m
+test scrapeconfig unblocker and asp are one value after construction ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: dns enables ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: ssl enables ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: tags set ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: format set ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: debug sets ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: lang sets ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: os sets ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: proxy_pool sets ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: sets extraction_template ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: sets extraction_ephemeral_template ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: sets extraction_prompt ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: sets extraction_model ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: session sets ... [32mok[39m
+test url param generation: session_sticky_proxy sets ... [32mok[39m
+test url param generation: session_sticky_proxy ignored with no session ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: session_sticky_proxy defaults to true ... [32mok[39m
+test url param generation: session_sticky_proxy=false is sent explicitly ... [32mok[39m
+test url param generation: correlation id sets ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: webhook enables ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: timeout enables ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: retry disables ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: cache enables ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: auto_scroll enables ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: wait_for_selector sets ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: rendering_wait sets ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: rendering_wait sets ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: rendering_wait sets ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: render_js optionals ignored when disabled ...Params "wait_for_selector" is ignored. Works only if render_js is enabled
+Params "screenshots" is ignored. Works only if render_js is enabled
+Params "js_scenario" is ignored. Works only if render_js is enabled
+Params "js" is ignored. Works only if render_js is enabled
+Params "rendering_wait" is ignored. Works only if render_js is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: cache args are ignored when cache disabled ...Params "cache_clear" is ignored. Works only if cache is enabled
+Params "cache_ttl" is ignored. Works only if cache is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: js encodes ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test url param generation: js scenario encodes ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test parity: asp and unblocker emit byte-identical params (enabled) ... [32mok[39m
+test parity: asp and unblocker emit byte-identical params (disabled) ... [32mok[39m
+test parity: asp and unblocker leave identical stored state ... [32mok[39m
+test truth table (scrape, minimal): neither supplied ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape, loaded): neither supplied ... [32mok[39m
+test truth table (scrape, minimal): unblocker only, true ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape, loaded): unblocker only, true ... [32mok[39m
+test truth table (scrape, minimal): unblocker only, false ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape, loaded): unblocker only, false ... [32mok[39m
+test truth table (scrape, minimal): asp only, true ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape, loaded): asp only, true ... [32mok[39m
+test truth table (scrape, minimal): asp only, false ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape, loaded): asp only, false ... [32mok[39m
+test truth table (scrape, minimal): both true (agree) ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape, loaded): both true (agree) ... [32mok[39m
+test truth table (scrape, minimal): both false (agree) ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape, loaded): both false (agree) ... [32mok[39m
+test truth table (scrape, minimal): conflict asp=false unblocker=true -> asp wins, off ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape, loaded): conflict asp=false unblocker=true -> asp wins, off ... [32mok[39m
+test truth table (scrape, minimal): conflict asp=true unblocker=false -> asp wins, on ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape, loaded): conflict asp=true unblocker=false -> asp wins, on ... [32mok[39m
+test truth table (scrape, minimal): asp: undefined is not supplied, unblocker decides ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape, loaded): asp: undefined is not supplied, unblocker decides ... [32mok[39m
+test truth table (scrape): every off row emits the same params ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test truth table (scrape): rows with the same outcome are indistinguishable ... [32mok[39m
+test parity: validateOptions accepts each name on its own ... [32mok[39m
+test parity: post-construction mutation agrees in both directions ...Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+Params "session_sticky_proxy" is ignored. Works only if session is enabled
+ [32mok[39m
+test parity: mutating either name converges on identical params ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/config/screenshot.test.js[24m...
+
+test screenshotconfig loads ... [32mok[39m
+test screenshotconfig throws on unknown options ... [32mok[39m
+test config invalid: sets invalid format ... [32mok[39m
+test config invalid: sets invalid options ... [32mok[39m
+test url param generation: basic config ... [32mok[39m
+test url param generation: sets format ... [32mok[39m
+test url param generation: sets capture ... [32mok[39m
+test url param generation: sets resolution ... [32mok[39m
+test url param generation: sets country ... [32mok[39m
+test url param generation: sets timeout ... [32mok[39m
+test url param generation: sets rendering_wait ... [32mok[39m
+test url param generation: sets wait_for_selector ... [32mok[39m
+test url param generation: sets options ... [32mok[39m
+test url param generation: sets auto_scroll ... [32mok[39m
+test url param generation: sets js ... [32mok[39m
+test url param generation: sets cache ... [32mok[39m
+test url param generation: sets cache_ttl ... [32mok[39m
+test url param generation: sets cache_clear ... [32mok[39m
+test url param generation: ignores cache_ttl and cache_clear with cache disabled ...Params "cache_ttl" is ignored. Works only if cache is enabled
+Params "cache_clear" is ignored. Works only if cache is enabled
+ [32mok[39m
+test url param generation: sets vision_deficiency ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/image_metadata.test.js[24m...
+
+test image metadata: every fixture reports content format, dimensions and exact byte count ... [32mok[39m
+test image metadata: streaming parser matches the buffer parser at every chunk boundary ... [32mok[39m
+test image metadata: empty, non-image and unsupported content give distinct errors ... [32mok[39m
+test image metadata: truncated containers fail with TRUNCATED/INVALID and the file id ... [32mok[39m
+test image metadata: declared format/dimensions/bytes are checked against content ... [32mok[39m
+test downloads.inspectBatch: one坏 file does not affect the other files in a mixed batch ... [32mok[39m
+test downloads.saveAllWithMetadata: saves good images with metadata and isolates bad files ... [32mok[39m
+test downloads.inspect: repeated inspection of one streamed download is stable and closes the handle once ... [32mok[39m
+test downloads.inspect: a truncated streamed image fails and still closes its handle ... [32mok[39m
+test parseDownloads still shapes streamed and inline batches as before ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/integration/crawler-compliance.test.js[24m...
+
+skipping crawler-compliance integration tests (set SCRAPFLY_API_KEY to enable)
+
+
+Running tests in [4m./esm/__tests__/integration/crawler.test.js[24m...
+
+skipping crawler integration tests (set SCRAPFLY_API_KEY to enable; pointing at https://api.scrapfly.io by default)
+
+
+Running tests in [4m./esm/__tests__/integration/unblocker-alias.test.js[24m...
+
+skipping unblocker/asp alias integration tests: set BOTH SCRAPFLY_API_KEY and SCRAPFLY_API_HOST (there is no default host — a non-resolving placeholder would fail rather than skip)
+test integration: leg 1 unblocker=true — API reports the anti-bot ENABLED on a 200 ... [90mignored[39m
+test integration: leg 2 asp=true — API reports the anti-bot ENABLED on a 200 ... [90mignored[39m
+test integration: legs 1 and 2 are indistinguishable at the API ... [90mignored[39m
+test integration: leg 3 unblocker=false — API reports the anti-bot DISABLED on a 200 ... [90mignored[39m
+test integration: leg 4 asp=false — API reports the anti-bot DISABLED on a 200 ... [90mignored[39m
+test integration: legs 3 and 4 are indistinguishable at the API ... [90mignored[39m
+test integration: leg 5 — the API honours a raw `unblocker=true` with no `asp` key ... [90mignored[39m
+test integration: the SDK wire key and the API alias reach the same state ... [90mignored[39m
+test integration: the outbound query carried asp and never unblocker ... [90mignored[39m
+test integration: the matrix cost exactly the advertised number of scrapes ... [90mignored[39m
+
+
+Running tests in [4m./esm/__tests__/polyfill.test.js[24m...
+
+test polyfill: mkdir makes a directory and its missing parents, and accepts one that exists ... [32mok[39m
+test polyfill: writeFile writes the bytes, over a file that exists ... [32mok[39m
+test polyfill: readFileSync reads the bytes of a file ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/result.test.js[24m...
+
+test cheerio selector lazy loads and caches itself ... [32mok[39m
+test cheerio selector loads with case sensitive headers ... [32mok[39m
+test throws ContentTypeError when accessing .selector on JSON data ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/types/crawler_stop_reason.test.js[24m...
+
+
+
+Running tests in [4m./esm/__tests__/types/scrape_answer.test.js[24m...
+
+test types: scrape answers the type its config says ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/types/scrape_answer_strict.test.js[24m...
+
+test types: strict mode refuses an unknown option and narrows an unset proxified_response ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/utils.test.js[24m...
+
+test urlsafe_b64encode should encode a string to base64 ... [32mok[39m
+test urlsafe_b64encode multiple + characters should be encoded correctly ... [32mok[39m
+test urlsafe_b64encode multiple / characters should be encoded correctly as _ ... [32mok[39m
+test urlsafe_b64encode encodes an input of 300 KiB and the text comes back ... [32mok[39m
+test fetchRetry: succeeds on first attempt ... [32mok[39m
+test fetchRetry: retries on 500 and succeeds ...request failed 500 (Internal Server Error): retry 1/3 after 1000ms
+ [32mok[39m
+test fetchRetry: does not retry 4xx ... [32mok[39m
+test fetchRetry: fails after max retries ...request failed 500 (Internal Server Error): retry 1/3 after 1000ms
+request failed 500 (Internal Server Error): retry 2/3 after 1000ms
+ [32mok[39m
+test fetchRetry: fails after max retries on real target ...request failed 500 (): retry 1/3 after 1000ms
+request failed 500 (): retry 2/3 after 1000ms
+ [32mok[39m
+test fetchRetry: a transport error does not print the key ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/vault.test.js[24m...
+
+test VaultLinkedService.ONE_PASSWORD serializes as the registry discriminator ... [32mok[39m
+test VaultLinkedService has no member beyond the registered provider ... [32mok[39m
+
+
+Running tests in [4m./esm/__tests__/webhook.test.js[24m...
+
+test verifySignature ...
+  test accepts the uppercase digest Scrapfly sends ... [32mok[39m
+  test accepts the lowercase digest from the -Lowercase header ... [32mok[39m
+  test rejects an absent header instead of throwing ... [32mok[39m
+  test rejects a digest of the wrong length without throwing ... [32mok[39m
+  test refuses an empty secret rather than verifying against nothing ... [32mok[39m
+  test rejects a body that was tampered with ... [32mok[39m
+  test accepts any secret in the rotation set ... [32mok[39m
+[32mok[39m
+test ResourceType ...
+  test mirrors the resource types Scrapfly sends ... [32mok[39m
+[32mok[39m
+test createServer ...
+  test refuses to start without a signing secret ... [32mok[39m
+[32mok[39m
+test createServer routing ... [90mignored[39m
+[dnt] Complete!

@@ -1,0 +1,28 @@
+(node:35728) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/workspace/12-09/74475/A/attempt-2/repo/src/imagemetadata.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\D:\workspace\12-09\74475\A\attempt-2\repo\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS node buffer img_png_320x180.png — png 320x180
+PASS node stream img_png_320x180.png
+PASS node buffer img_jpg_640x480.jpg — jpeg 640x480
+PASS node stream img_jpg_640x480.jpg
+PASS node buffer img_webp_320x240.webp — webp 320x240
+PASS node stream img_webp_320x240.webp
+PASS node buffer img_gif_anim_100x50.gif — gif 100x50
+PASS node stream img_gif_anim_100x50.gif
+PASS node buffer img_bmp_80x60.bmp — bmp 80x60
+PASS node stream img_bmp_80x60.bmp
+PASS node buffer img_tiff_200x120.tiff — tiff 200x120
+PASS node stream img_tiff_200x120.tiff
+PASS node buffer img_svg_240x120.svg — svg 240x120
+PASS node stream img_svg_240x120.svg
+PASS node negative empty — EMPTY_IMAGE
+PASS node negative text — NOT_AN_IMAGE
+PASS node batch 4 results
+PASS node batch good.png
+PASS node batch bad.png isolated
+PASS node batch note.txt
+PASS node batch lies.png
+PASS node fixtures present
+
+NODE RUNTIME CHECKS PASSED

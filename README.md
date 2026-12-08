@@ -128,6 +128,67 @@ if (err instanceof errors.ScrapflyUnblockerError) {
 }
 ```
 
+### Image metadata for screenshots and browser downloads
+
+Screenshots and files downloaded by a Cloud Browser session are probed from
+their **content**, never from an extension or a `Content-Type` header. Every
+image result exposes the same metadata shape — pixel `width`/`height`, the
+actual `format` (`png`, `jpeg`, `gif`, `webp`, `bmp`, `ico`, `svg`, `tiff`),
+canonical `mime`/`extension`, exact `bytes`, `complete` and `animated`:
+
+```javascript
+import { ScrapflyClient, ScreenshotConfig, ImageMetadataError } from 'scrapfly-sdk';
+
+const client = new ScrapflyClient({ key });
+const shot = await client.screenshot(new ScreenshotConfig({ url: 'https://example.com' }));
+console.log(shot.imageMetadata);
+// { format: 'png', mime: 'image/png', extension: 'png', width: 1920, height: 1080,
+//   bytes: 182344, complete: true, animated: false }
+
+// A truncated, empty, non-image or misdeclared payload throws a distinguishable
+// ImageMetadataError instead of returning zero dimensions:
+try {
+    await client.screenshot(new ScreenshotConfig({ url: 'https://example.com/broken' }));
+} catch (err) {
+    if (err instanceof ImageMetadataError) {
+        // err.code: EMPTY_IMAGE | NOT_AN_IMAGE | UNSUPPORTED_IMAGE_FORMAT |
+        //           INVALID_IMAGE_HEADER | TRUNCATED_IMAGE | FORMAT_MISMATCH |
+        //           DIMENSION_MISMATCH | SIZE_MISMATCH
+        console.error(err.code, err.message); // the message carries the URL/file id
+    }
+}
+```
+
+Session downloads get the same information by calling `inspect()` on a
+`CloudBrowserDownloads` instance (streamed, bounded memory, handle-safe), or
+through `readWithMetadata()` / `saveWithMetadata()` / `saveAllWithMetadata()`.
+A mixed batch is processed one file at a time and each result is either
+`{ ok: true, metadata }` or `{ ok: false, error }`, so one corrupt or non-image
+file never blocks the others:
+
+```javascript
+import { CloudBrowserDownloads } from 'scrapfly-sdk';
+
+const downloads = new CloudBrowserDownloads(await page.createCDPSession());
+const outcomes = await downloads.inspectBatch(await downloads.list());
+for (const outcome of outcomes) {
+    if (outcome.ok) {
+        console.log(outcome.name, outcome.metadata.width + 'x' + outcome.metadata.height, outcome.metadata.format);
+    } else {
+        console.warn(outcome.name, 'failed:', outcome.error?.code ?? outcome.error);
+    }
+}
+// Probe an image already saved on disk in fixed-size blocks:
+// import { probeImageFile } from 'scrapfly-sdk';
+// const meta = await probeImageFile('./downloads/photo.jpg', { source: 'photo.jpg' });
+```
+
+`inspect()` caches its result per listed download: reading the same streamed
+entry twice returns identical metadata and never reopens a consumed CDP
+handle; the handle is closed by the chunk iterator on success and failure.
+The streaming parser keeps only small header reads and one chunk in memory, so
+an 8 MiB image does not produce several whole-file copies.
+
 ## Debugging
 
 To enable debug logs set Scrapfly's log level to `"DEBUG"`:

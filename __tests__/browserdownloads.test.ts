@@ -5,6 +5,7 @@ import {
   MAX_CHUNK_SIZE,
   parseDownloads,
 } from '../src/browserdownloads.ts';
+import { join } from 'node:path';
 import { assert, assertEquals, assertRejects, assertThrows } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
 const SMALL = new TextEncoder().encode('%PDF-1.7 small inline file');
@@ -149,7 +150,11 @@ Deno.test('saveAll writes every file and reads a handle in chunks', async () => 
 
   const paths = await downloads.saveAll(dir);
 
-  assertEquals(paths.map((path) => path.split('/').pop()).sort(), ['early.txt', 'large.bin', 'small.pdf']);
+  // `node:path` returns platform separators (backslashes on Windows); compare file names portably.
+  assertEquals(
+    paths.map((path) => path.split(/[\\/]/).pop()).sort(),
+    ['early.txt', 'large.bin', 'small.pdf'],
+  );
   assert(equalBytes(await Deno.readFile(`${dir}/small.pdf`), SMALL));
   assertEquals(new TextDecoder().decode(await Deno.readFile(`${dir}/early.txt`)), 'before attach');
   assert(equalBytes(await Deno.readFile(`${dir}/large.bin`), LARGE));
@@ -168,7 +173,10 @@ Deno.test('a chunk size off the base64 grid is rounded down', async () => {
 });
 
 Deno.test('a chunk size outside the served range is refused', () => {
-  assertThrows(() => new CloudBrowserDownloads(session(new FakeBrowser()), { chunkSize: MAX_CHUNK_SIZE + 4 }), RangeError);
+  assertThrows(
+    () => new CloudBrowserDownloads(session(new FakeBrowser()), { chunkSize: MAX_CHUNK_SIZE + 4 }),
+    RangeError,
+  );
   assertThrows(() => new CloudBrowserDownloads(session(new FakeBrowser()), { chunkSize: 2 }), RangeError);
 });
 
@@ -212,8 +220,9 @@ Deno.test('a remote name cannot leave the target directory', async () => {
   const dir = await Deno.makeTempDir();
   const browser = new FakeBrowser(true, { '../../escape.txt': new Uint8Array([120]) });
   const paths = await new CloudBrowserDownloads(session(browser)).saveAll(dir);
-  assert(paths.includes(`${dir}/escape.txt`));
-  await assertRejects(() => Deno.stat(`${dir}/../escape.txt`), Deno.errors.NotFound);
+  // Compare with platform-aware joining: on Windows `saveAll` returns backslash paths.
+  assert(paths.some((path) => path.split(/[\\/]/).pop() === 'escape.txt'));
+  await assertRejects(() => Deno.stat(join(dir, '..', 'escape.txt')), Deno.errors.NotFound);
   await Deno.remove(dir, { recursive: true });
 });
 

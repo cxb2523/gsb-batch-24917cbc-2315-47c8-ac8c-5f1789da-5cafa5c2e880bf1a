@@ -38,19 +38,47 @@ export {
   VisionDeficiency,
 } from './screenshotconfig.ts';
 export { ExtractionConfig } from './extractionconfig.ts';
-export { BrowserConfig, ProxyPool, OperatingSystem } from './browserconfig.ts';
+export { BrowserConfig, OperatingSystem, ProxyPool } from './browserconfig.ts';
 export type { BrowserConfigOptions, NetworkPolicy } from './browserconfig.ts';
 export { BrowserDownloadError, CloudBrowserDownloads, parseDownloads } from './browserdownloads.ts';
-export type { BrowserDownload, CdpSend, CdpSession, CloudBrowserDownloadsOptions, WaitForOptions } from './browserdownloads.ts';
+export type {
+  BrowserDownload,
+  CdpSend,
+  CdpSession,
+  CloudBrowserDownloadsOptions,
+  DownloadInspectionResult,
+  SavedDownloadWithMetadata,
+  WaitForOptions,
+} from './browserdownloads.ts';
+
+// Content-based image metadata for screenshots and session downloads.
+export {
+  detectImageFormat,
+  IMAGE_FILE_BLOCK_SIZE,
+  ImageMetadataError,
+  normalizeDeclaredFormat,
+  probeImageFile,
+  probeImageMetadata,
+  probeImageStream,
+  tryProbeImageMetadata,
+} from './imagemetadata.ts';
+export type {
+  ImageFormatId,
+  ImageMetadata,
+  ImageMetadataErrorCode,
+  ImageProbeOptions,
+  ImageProbeOutcome,
+  SupportedImageFormat,
+} from './imagemetadata.ts';
 // Enum, hence a value export: callers name VaultLinkedService.ONE_PASSWORD.
 export { VaultLinkedService } from './types.ts';
 export type {
   Vault,
   VaultItem,
   VaultItemCreate,
-  VaultLinkedServiceValue,
   VaultItemSource,
   VaultItemType,
+  VaultLinkedServiceValue,
   VaultOnePasswordData,
   VaultProbeResult,
   VaultProbeVault,
@@ -71,7 +99,15 @@ export * as errors from './errors.ts';
 
 export { ExtractionResult, ScrapeResult, ScreenshotResult } from './result.ts';
 
-export type { AccountData, ClassifyOptions, ClassifyResult, ConfigData, ContextData, ResultData, ScreenshotMetadata } from './result.ts';
+export type {
+  AccountData,
+  ClassifyOptions,
+  ClassifyResult,
+  ConfigData,
+  ContextData,
+  ResultData,
+  ScreenshotMetadata,
+} from './result.ts';
 
 // Crawler API
 export { CrawlerConfig } from './crawlerconfig.ts';
@@ -115,7 +151,6 @@ export type {
   CrawlerState,
   CrawlerStatusValue,
   CrawlerStopReason,
-  LegacyCrawlerStopReason,
   CrawlerUpdatedWebhook,
   CrawlerUrlDiscoveredWebhook,
   CrawlerUrlEntry,
@@ -124,6 +159,7 @@ export type {
   CrawlerUrlVisitedWebhook,
   CrawlerWebhookCommon,
   CrawlerWebhookPayload,
+  LegacyCrawlerStopReason,
 } from './crawlerresult.ts';
 
 // Monitoring API

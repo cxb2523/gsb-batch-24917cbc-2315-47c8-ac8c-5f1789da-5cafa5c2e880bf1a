@@ -862,14 +862,16 @@ export class ScrapflyClient {
   }
 
   /**
-   * Save screenshot response to a file
+   * Save screenshot response to a file. The extension comes from the
+   * content-derived metadata (the actual encoding), falling back to the
+   * Content-Type-derived extension for results built without a probe.
    */
   async saveScreenshot(result: ScreenshotResult, name: string, savePath?: string): Promise<any> {
     if (!result.image || result.image.byteLength === 0) {
       throw new Error('Screenshot binary does not exist');
     }
 
-    const extension_name = result.metadata.extension_name;
+    const extension_name = result.imageMetadata?.extension || result.metadata.extension_name;
     let file_path;
 
     if (savePath) {
