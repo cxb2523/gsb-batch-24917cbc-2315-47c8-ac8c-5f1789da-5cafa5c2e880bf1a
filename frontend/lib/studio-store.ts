@@ -60,10 +60,12 @@ type StudioState = {
   undoStack: HistoryEntry[];
   redoStack: HistoryEntry[];
   historyBusy: boolean;
+  hiddenTrackIds: number[];
   setWorkspace: (workspace: Workspace) => void;
   selectObject: (id: number | null) => void;
   selectClip: (id: number | null) => void;
   setActiveCamera: (id: number | null) => void;
+  toggleTrackHidden: (trackId: number) => void;
   setCurrentTime: (time: number) => void;
   setPlaybackSpeed: (speed: number) => void;
   setPlaying: (playing: boolean) => void;
@@ -254,6 +256,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   undoStack: [],
   redoStack: [],
   historyBusy: false,
+  hiddenTrackIds: [],
   setWorkspace: (workspace) => {
     resetMutationState();
     set({
@@ -269,6 +272,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       undoStack: [],
       redoStack: [],
       historyBusy: false,
+      hiddenTrackIds: [],
     });
   },
   selectObject: (selectedObjectId) =>
@@ -276,6 +280,12 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   selectClip: (selectedClipId) =>
     set({ selectedClipId, selectedObjectId: null }),
   setActiveCamera: (activeCameraId) => set({ activeCameraId }),
+  toggleTrackHidden: (trackId) =>
+    set((state) => ({
+      hiddenTrackIds: state.hiddenTrackIds.includes(trackId)
+        ? state.hiddenTrackIds.filter((id) => id !== trackId)
+        : [...state.hiddenTrackIds, trackId],
+    })),
   setCurrentTime: (currentTime) => set({ currentTime }),
   setPlaybackSpeed: (playbackSpeed) => set({ playbackSpeed }),
   setPlaying: (isPlaying) => set({ isPlaying }),

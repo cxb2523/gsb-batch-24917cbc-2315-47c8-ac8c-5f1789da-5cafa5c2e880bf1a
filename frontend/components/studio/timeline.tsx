@@ -2,6 +2,8 @@
 
 import {
   CopyIcon,
+  EyeIcon,
+  EyeOffIcon,
   Layers3Icon,
   PauseIcon,
   PlayIcon,
@@ -62,6 +64,10 @@ export function ProjectorTimeline() {
   const isBlackout = useStudioStore((state) => state.isBlackout);
   const setBlackout = useStudioStore((state) => state.setBlackout);
   const addTrack = useStudioStore((state) => state.addTrack);
+  const hiddenTrackIds = useStudioStore((state) => state.hiddenTrackIds);
+  const toggleTrackHidden = useStudioStore(
+    (state) => state.toggleTrackHidden,
+  );
   const [pixelsPerSecond, setPixelsPerSecond] = useState(18);
   if (!workspace) {
     return null;
@@ -207,17 +213,41 @@ export function ProjectorTimeline() {
                     <PlusIcon />
                   </Button>
                 </div>,
-                ...tracks.map((track) => (
-                  <div
-                    className="flex h-10 items-center gap-2 border-b px-3"
-                    key={`label-${track.id}`}
-                  >
-                    <span className="truncate text-xs">{track.name}</span>
-                    <Badge className="ml-auto" variant="outline">
-                      {track.blendMode}
-                    </Badge>
-                  </div>
-                )),
+                ...tracks.map((track) => {
+                  const hidden = hiddenTrackIds.includes(track.id);
+                  return (
+                    <div
+                      className="flex h-10 items-center gap-2 border-b px-3"
+                      key={`label-${track.id}`}
+                    >
+                      <Button
+                        aria-label={
+                          hidden
+                            ? `Restore ${track.name} layer`
+                            : `Hide ${track.name} layer`
+                        }
+                        aria-pressed={hidden}
+                        data-testid={`track-visibility-${track.id}`}
+                        onClick={() => toggleTrackHidden(track.id)}
+                        size="icon-xs"
+                        variant="ghost"
+                      >
+                        {hidden ? <EyeOffIcon /> : <EyeIcon />}
+                      </Button>
+                      <span
+                        className={cn(
+                          "truncate text-xs",
+                          hidden && "text-muted-foreground line-through",
+                        )}
+                      >
+                        {track.name}
+                      </span>
+                      <Badge className="ml-auto" variant="outline">
+                        {track.blendMode}
+                      </Badge>
+                    </div>
+                  );
+                }),
               ];
             })}
           </div>

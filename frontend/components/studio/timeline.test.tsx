@@ -84,6 +84,65 @@ it("scrubs the timeline continuously while the pointer moves", () => {
   fireEvent.pointerUp(window);
 });
 
+it("hides and restores a timeline layer through the track visibility toggle", () => {
+  useStudioStore.getState().setWorkspace({
+    ...workspace,
+    equipment: [
+      {
+        id: 21,
+        name: "Projector",
+        slug: "projector",
+        category: "projector",
+        specs: {},
+        isSeeded: true,
+      },
+    ],
+    sceneObjects: [
+      {
+        id: 31,
+        projectId: "project",
+        name: "Center Projector",
+        objectType: "equipment",
+        modelAssetId: null,
+        equipmentTemplateId: 21,
+        position: { x: 0, y: 0, z: 0 },
+        rotation: { x: 0, y: 0, z: 0 },
+        scale: { x: 1, y: 1, z: 1 },
+        properties: {},
+        visible: true,
+      },
+    ],
+    tracks: [
+      {
+        id: 41,
+        projectId: "project",
+        projectorId: 31,
+        name: "Layer 1",
+        order: 0,
+        opacity: 1,
+        blendMode: "normal",
+        clips: [],
+      },
+    ],
+  });
+  render(<ProjectorTimeline />);
+
+  expect(useStudioStore.getState().hiddenTrackIds).toEqual([]);
+  const toggle = screen.getByRole("button", { name: "Hide Layer 1 layer" });
+  fireEvent.click(toggle);
+  expect(useStudioStore.getState().hiddenTrackIds).toEqual([41]);
+  expect(
+    screen.getByRole("button", { name: "Restore Layer 1 layer" }),
+  ).toBeTruthy();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Restore Layer 1 layer" }),
+  );
+  expect(useStudioStore.getState().hiddenTrackIds).toEqual([]);
+  expect(
+    screen.getByRole("button", { name: "Hide Layer 1 layer" }),
+  ).toBeTruthy();
+});
+
 it("opens a media picker from empty timeline space", () => {
   useStudioStore.getState().setWorkspace({
     ...workspace,

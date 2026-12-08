@@ -61,6 +61,7 @@ import {
   VOLUME_GRID_ROWS,
 } from "@/lib/stage-rendering";
 import { activeLayers } from "@/lib/timeline";
+import { resolveLayerBlend } from "@/lib/layer-compositing";
 import { useStudioStore } from "@/lib/studio-store";
 import {
   cameraVerticalFov,
@@ -120,6 +121,7 @@ function ProjectionContent({
   const currentTime = useStudioStore((state) => state.currentTime);
   const playbackSpeed = useStudioStore((state) => state.playbackSpeed);
   const isPlaying = useStudioStore((state) => state.isPlaying);
+  const hiddenTrackIds = useStudioStore((state) => state.hiddenTrackIds);
   const target = useFBO(1024, 1024, {
     depthBuffer: false,
     stencilBuffer: false,
@@ -176,7 +178,12 @@ function ProjectionContent({
   );
 
   useFrame((state) => {
-    const layers = activeLayers(tracks, media, projectorId, currentTime);
+    const layers = activeLayers(
+      tracks,
+      media,
+      projectorId,
+      currentTime,
+    ).filter((layer) => !hiddenTrackIds.includes(layer.track.id));
     const activeIds = new Set(layers.map((layer) => layer.clip.id));
     for (const clipId of inactiveResourceIds(meshes.current.keys(), activeIds)) {
       const mesh = meshes.current.get(clipId);
@@ -225,11 +232,13 @@ function ProjectionContent({
           video.preload = "auto";
           const texture = new THREE.VideoTexture(video);
           texture.colorSpace = THREE.SRGBColorSpace;
+          texture.premultiplyAlpha = true;
           material = new THREE.MeshBasicMaterial({
             map: texture,
             transparent: true,
             depthTest: false,
             depthWrite: false,
+            premultipliedAlpha: true,
           });
           mesh = new THREE.Mesh(geometry, material);
           mesh.userData.video = video;
@@ -245,6 +254,7 @@ function ProjectionContent({
             transparent: true,
             depthTest: false,
             depthWrite: false,
+            premultipliedAlpha: true,
             uniforms: {
               uTime: { value: 0 },
               uScale: { value: layer.media.generatorConfig.scale ?? 1 },
@@ -271,12 +281,12 @@ function ProjectionContent({
       mesh.visible = true;
       mesh.renderOrder = index;
       const material = mesh.material as THREE.Material;
-      material.blending =
-        layer.track.blendMode === "add" || layer.track.blendMode === "screen"
-          ? THREE.AdditiveBlending
-          : layer.track.blendMode === "multiply"
-            ? THREE.MultiplyBlending
-            : THREE.NormalBlending;
+      const blend = resolveLayerBlend(layer.track.blendMode);
+      material.blending = blend.blending;
+      material.blendSrc = blend.blendSrc;
+      material.blendDst = blend.blendDst;
+      material.blendSrcAlpha = blend.blendSrcAlpha;
+      material.blendDstAlpha = blend.blendDstAlpha;
       material.opacity = layer.opacity;
       if (material instanceof THREE.ShaderMaterial) {
         material.uniforms.uTime.value =

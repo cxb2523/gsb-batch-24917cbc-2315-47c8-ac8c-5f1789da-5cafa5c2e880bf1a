@@ -53,6 +53,11 @@ export const generatorFragmentShader = `
     }
     vec3 color = mix(uColorA, uColorB, smoothstep(0.1, 0.72, value));
     color = mix(color, uColorC, smoothstep(0.7, 1.0, value));
-    gl_FragColor = vec4(color * value * uIntensity, uOpacity);
+    color = color * value * uIntensity;
+    // Coverage follows the generated pattern: empty areas stay transparent so
+    // lower layers show through, while bright areas carry the layer's opacity.
+    // RGB is premultiplied by alpha to match the explicit compositing factors.
+    float alpha = clamp(value * uIntensity * uOpacity, 0.0, 1.0);
+    gl_FragColor = vec4(color * alpha, alpha);
   }
 `;
