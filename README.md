@@ -62,9 +62,11 @@ Layout & Content Rules:<br>
 
 Image/Drawings Extraction:<br>
 • Images below 100 px on any side are skipped by default (adjustable via config).<br>
-• Full-page images (≥80% of page size) are excluded — likely background/scan artifacts.<br>
-• Images overlapping >90% with a similarly-sized text block or table are skipped.<br>
-• Max 10 media items per page to prevent cluttered output.<br><br>
+• Only true full-page background images (≥98% of both page dimensions AND aligned with the page edges) are excluded — large illustrations that merely fill most of a page are kept.<br>
+• Images whose area is overlapped ≥50% by text blocks (union of the actual overlap areas) are skipped — they are hidden behind the text.<br>
+• Byte-identical media (same illustration repeated on several pages) is exported only once; later occurrences reference the already-saved file.<br>
+• Max 10 media items per page to prevent cluttered output. The limit is applied after all filtering in a fixed order, so repeated runs always keep and drop exactly the same items.<br>
+• Before each conversion, stale generated image files in the media folder are removed, so repeated conversions of the same PDF always produce the identical file set.<br><br>
 
 Drawing Extraction:<br>
 • A "drawing" requires at least 10 drawing rectangles clustered together (configurable via min_items_per_cluster).<br>

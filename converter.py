@@ -6,8 +6,10 @@
 import json                # JSON encoder/decoder – used for table JSON output
 import os                  # OS‑level utilities (path handling, file I/O)
 import time                # Time‑stamping / elapsed‑time calculations
+import hashlib             # Content hashing for media de-duplication
+import re                  # Filename pattern parsing (page numbers)
 import logging
-import traceback 
+import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
 #   –‑ ProcessPoolExecutor runs the worker pool; as_completed yields futures
 from dataclasses import dataclass   # Makes ConversionConfig & ConversionStats dataclasses
@@ -209,19 +211,19 @@ def _process_pages_worker(
     except Exception as exc:
         # This block only catches errors that happen before the loop starts
         # (e.g., file open failure) or if the loop itself crashes unexpectedly.
-        # In that case, we return an error for the first page as a fallback.
-        chunk_size = page_range[1] - page_range[0] + 1
+        # Return an error entry for EVERY page in the chunk so no page is
+        # silently missing from the final output.
         return [
             (
-                page_range[0],
-                f"\n\nERROR ON PAGE {page_range[0]}: {str(exc)}\n\n",
+                failed_page,
+                f"\n\nERROR ON PAGE {failed_page}: {str(exc)}\n\n",
                 {
                     "pages_processed": 0,
-                    "pages_attempted": chunk_size,
-                    "pages_failed": chunk_size,
+                    "pages_failed": 1,
                     "error": str(exc),
                 },
             )
+            for failed_page in range(page_range[0], page_range[1] + 1)
         ]
 
 
@@ -776,6 +778,14 @@ class PageProcessor:
         self._resolve_image_drawing_conflicts(images_on_page, drawing_list)
 
         # ------------------------------------------------------------------
+        # 6a️⃣ Enforce the per-page media limit AFTER conflict resolution.
+        #     Exactly the first ``max_items_per_page`` surviving items of
+        #     each kind (in deterministic extraction order) are kept, so
+        #     repeated runs always keep/drop the same items.
+        # ------------------------------------------------------------------
+        self._apply_media_limits(images_on_page, drawing_list)
+
+        # ------------------------------------------------------------------
         # 6b️⃣ When drawings are not saved, treat each saved drawing as ONE
         #     independent text block.  Reserve its full drawing area first,
         #     remove overlapping plain-text blocks, then emit drawing text
@@ -857,6 +867,38 @@ class PageProcessor:
         """
         return self.config.hyphen_fix_enabled and not self.config.preserve_layout
 
+
+    def _apply_media_limits(
+        self,
+        images_on_page: List[ImageInfo],
+        drawing_list: List[DrawingInfo],
+    ) -> None:
+        """Enforce ``max_items_per_page`` for images and drawings.
+
+        Runs after image/drawing conflict resolution so the limit counts
+        only items that will actually be saved.  Items are considered in
+        their deterministic extraction order (image index / drawing
+        cluster order); everything beyond the limit is marked as skipped
+        with the reason ``"max limit reached"``.  Because the order is
+        stable, repeated conversions of the same document always keep
+        and drop exactly the same items.
+        """
+        max_items = self.config.max_items_per_page
+        if max_items <= 0:
+            return
+
+        saved_images = [img for img in images_on_page if img.saved]
+        for img in saved_images[max_items:]:
+            img.saved = False
+            img.filename = None
+            img.skipped_reason = "max limit reached"
+
+        saved_drawings = [drawing for drawing in drawing_list if drawing.saved]
+        for drawing in saved_drawings[max_items:]:
+            drawing.saved = False
+            drawing.filename = None
+            drawing.skipped_reason = "max limit reached"
+            self.stats.drawings_skipped_limit += 1
 
     def _resolve_image_drawing_conflicts(
         self,
@@ -1833,9 +1875,15 @@ class PDFConverter:
             print("No valid PDFs found")
             return {}
 
+        # Remove stale generated media from previous runs so the final
+        # file set depends only on this conversion, never on leftovers.
+        self._clear_media_folders(valid_files, output_in_source_dir, output_dir)
+
         tasks = create_processing_tasks(valid_files, cores)
         global_stats = self._create_global_stats()
-        results_by_file = self._run_tasks(tasks, output_dir, cores, global_stats)
+        results_by_file = self._run_tasks(
+            tasks, output_dir, cores, global_stats, output_in_source_dir
+        )
 
         source_dirs: Dict[str, str] = {}
         for fi in valid_files:
@@ -1854,6 +1902,9 @@ class PDFConverter:
             )
             output_file = os.path.join(target_dir, f"{pdf_filename}.txt")
             media_dir = os.path.join(target_dir, f"{pdf_filename}_media")
+            # Drop byte-identical media files (same illustration repeated
+            # on several pages) and rewire references to the kept file.
+            self._dedup_media_files(media_dir, results)
             file_stats = assemble_results(
                 results,
                 pdf_filename,
@@ -1939,6 +1990,7 @@ class PDFConverter:
         output_dir: str,
         cores: int,
         global_stats: Dict[str, int],
+        output_in_source_dir: bool = True,
     ) -> Dict[str, List[Tuple[int, str, Dict]]]:
         """Execute all page‑level tasks in a process pool.
 
@@ -1964,7 +2016,12 @@ class PDFConverter:
                 pdf_filename = task["pdf_filename"]
                 page_range = task["page_range"]
                 total_pages_this = task.get("total_page_count", page_range[1])
-                media_dir = os.path.join(os.path.dirname(os.path.abspath(pdf_path)), f"{pdf_filename}_media")
+                media_base = (
+                    os.path.dirname(os.path.abspath(pdf_path))
+                    if output_in_source_dir
+                    else output_dir
+                )
+                media_dir = os.path.join(media_base, f"{pdf_filename}_media")
 
                 future = executor.submit(
                     _process_pages_worker,
@@ -2026,10 +2083,34 @@ class PDFConverter:
                             )
 
                 except Exception as exc:
-                    failed_pages = task_info.get("expected_pages", 1)
+                    # The whole chunk died (e.g. worker process crash).
+                    # Record an error entry for EVERY page of the chunk so
+                    # failed pages leave a searchable marker in the output
+                    # instead of silently disappearing.
                     print(f"Error processing chunk {task_info['page_range']}: {exc}")
-                    global_stats["errors"] += failed_pages
-                    global_stats["pages_failed"] += failed_pages
+                    filename = task_info["pdf_filename"]
+                    if filename not in results_by_file:
+                        results_by_file[filename] = []
+                    range_start, range_end = task_info["page_range"]
+                    for failed_page in range(range_start, range_end + 1):
+                        results_by_file[filename].append(
+                            (
+                                failed_page,
+                                f"\n\nERROR ON PAGE {failed_page}: {str(exc)}\n\n",
+                                {
+                                    "pages_processed": 0,
+                                    "pages_failed": 1,
+                                    "error": str(exc),
+                                },
+                            )
+                        )
+                        pages_done += 1
+                        pages_done_by_file[filename] = (
+                            pages_done_by_file.get(filename, 0) + 1
+                        )
+                    # NOTE: global error counters are not touched here;
+                    # the per-page error entries above are aggregated by
+                    # ``assemble_results`` / ``_merge_file_stats``.
 
         return results_by_file
 
@@ -2053,16 +2134,109 @@ class PDFConverter:
         output_in_source_dir: bool,
         output_dir: str,
     ) -> None:
-        """Previously this cleared stale media-folder contents before a new
-        conversion. That behaviour was removed: old images and drawings must
-        never be deleted. New assets are written into the existing media
-        folder and naturally overwrite files with the same name; files that
-        are not regenerated are left untouched.
+        """Remove stale generated media files before a new conversion.
 
-        Kept as an empty stub so the call site in ``convert_parallel`` does
-        not need to change.
+        Only generated image files (``*.png``/``*.jpg``/``*.jpeg``) inside
+        each PDF's own ``<name>_media`` folder are deleted.  Sidecar
+        ``.txt`` files (e.g. AI descriptions from the post-process step)
+        are left untouched.  This guarantees that the media folder after
+        a conversion contains exactly what this conversion produced —
+        no leftovers from older or crashed runs.
         """
-        pass
+        for fi in valid_files:
+            target_dir = (
+                os.path.dirname(os.path.abspath(fi["path"]))
+                if output_in_source_dir
+                else output_dir
+            )
+            media_dir = os.path.join(target_dir, f"{fi['filename']}_media")
+            if not os.path.isdir(media_dir):
+                continue
+            for name in os.listdir(media_dir):
+                if not name.lower().endswith((".png", ".jpg", ".jpeg")):
+                    continue
+                try:
+                    os.remove(os.path.join(media_dir, name))
+                except OSError:
+                    pass
+
+    @staticmethod
+    def _dedup_media_files(
+        media_dir: str,
+        results: List[Tuple[int, str, Dict[str, int]]],
+    ) -> int:
+        """Remove byte-identical media files and rewire references.
+
+        The same illustration often appears on several pages (or several
+        times on one page) and would otherwise be exported once per
+        occurrence.  Files are compared by SHA-256 of their content;
+        for each group of identical files the first one — in page order,
+        which matches filename order thanks to zero-padded page numbers —
+        is kept and every later duplicate is deleted.  References to a
+        deleted file inside the page contents are rewritten to the kept
+        (canonical) filename, and the per-page saved counters are
+        decremented so the header statistics match the files on disk.
+
+        Returns the number of duplicate files removed.
+        """
+        if not os.path.isdir(media_dir):
+            return 0
+
+        media_files = sorted(
+            name
+            for name in os.listdir(media_dir)
+            if name.lower().endswith((".png", ".jpg", ".jpeg"))
+        )
+        if len(media_files) < 2:
+            return 0
+
+        hash_to_canonical: Dict[str, str] = {}
+        renames: Dict[str, str] = {}  # duplicate filename -> canonical filename
+        for name in media_files:
+            path = os.path.join(media_dir, name)
+            try:
+                with open(path, "rb") as handle:
+                    digest = hashlib.sha256(handle.read()).hexdigest()
+            except OSError:
+                continue
+            canonical = hash_to_canonical.get(digest)
+            if canonical is None:
+                hash_to_canonical[digest] = name
+            else:
+                renames[name] = canonical
+
+        if not renames:
+            return 0
+
+        for duplicate, canonical in renames.items():
+            try:
+                os.remove(os.path.join(media_dir, duplicate))
+            except OSError:
+                continue
+
+            # Which page produced the duplicate, and which counter to fix.
+            page_matches = re.findall(r"_page_(\d+)_", duplicate)
+            page_num = int(page_matches[-1]) if page_matches else None
+            if "_img_" in duplicate:
+                counter = "images_saved"
+            elif "_drawing_" in duplicate:
+                counter = "drawings_saved"
+            elif duplicate.startswith("formula_") or "_formula_" in duplicate:
+                counter = "formulas_saved"
+            else:
+                counter = None
+
+            for idx, (page, content, stats) in enumerate(results):
+                if page_num is not None and page != page_num:
+                    continue
+                if duplicate not in content:
+                    continue
+                new_stats = dict(stats)
+                if counter and new_stats.get(counter, 0) > 0:
+                    new_stats[counter] -= 1
+                results[idx] = (page, content.replace(duplicate, canonical), new_stats)
+
+        return len(renames)
 
 
 # ----------------------------------------------------------------------
@@ -2090,6 +2264,7 @@ def build_default_config(
     return ConversionConfig(
         save_images=not no_images,
         save_drawings=not no_drawings,
+        save_formulas=not no_formulas,
         min_size_px=100,
         bbox_padding=20.0,
         row_tolerance=0.0195,
@@ -2129,3 +2304,89 @@ def run_full_conversion(
     print(f"Pages Processed: {pages}")
     print(f"Pages per Second: {pages_per_second:.2f}")
     return global_stats
+
+
+# ----------------------------------------------------------------------
+# Command-line interface
+# ----------------------------------------------------------------------
+def _cli(argv: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Terminal entry point: convert PDF files or folders of PDFs.
+
+    Example::
+
+        python converter.py document.pdf
+        python converter.py scans/ --cores 4 --no-drawings
+    """
+    import argparse
+    import multiprocessing
+
+    multiprocessing.freeze_support()
+
+    parser = argparse.ArgumentParser(
+        description="Convert PDF file(s) to text (+ extracted media)."
+    )
+    parser.add_argument(
+        "pdf",
+        nargs="+",
+        help="PDF file(s) or folder(s) containing PDF files",
+    )
+    parser.add_argument(
+        "--cores",
+        type=int,
+        default=None,
+        help="Worker processes (default: physical CPU cores)",
+    )
+    parser.add_argument("--no-images", action="store_true",
+                        help="Do not extract images")
+    parser.add_argument("--no-drawings", action="store_true",
+                        help="Do not extract drawings")
+    parser.add_argument("--no-formulas", action="store_true",
+                        help="Do not extract formulas")
+    parser.add_argument("--output-dir", default=None,
+                        help="Write output here instead of next to each PDF")
+    args = parser.parse_args(argv)
+
+    pdf_files: List[str] = []
+    for path in args.pdf:
+        if os.path.isdir(path):
+            pdf_files.extend(
+                str(entry)
+                for entry in sorted(Path(path).glob("*.pdf"))
+                if not entry.name.startswith(".")
+            )
+        else:
+            pdf_files.append(path)
+
+    if not pdf_files:
+        print("No PDF files found")
+        return {}
+
+    config = build_default_config(
+        no_images=args.no_images,
+        no_drawings=args.no_drawings,
+        no_formulas=args.no_formulas,
+    )
+    output_in_source_dir = args.output_dir is None
+    output_dir = args.output_dir or os.path.dirname(os.path.abspath(pdf_files[0]))
+
+    start_time = time.time()
+    converter = PDFConverter(config)
+    global_stats = converter.convert_parallel(
+        pdf_files,
+        output_dir,
+        cores=args.cores,
+        output_in_source_dir=output_in_source_dir,
+    )
+    elapsed_time = time.time() - start_time
+
+    pages = global_stats.get("total_pages", 0)
+    pages_per_second = pages / elapsed_time if elapsed_time > 0 else 0
+    print(f"Total Elapsed Time: {elapsed_time:.2f} seconds")
+    print(f"Pages Processed: {pages}")
+    print(f"Pages per Second: {pages_per_second:.2f}")
+    print(f"Failed Pages: {global_stats.get('pages_failed', 0)}")
+    return global_stats
+
+
+if __name__ == "__main__":
+    _cli()

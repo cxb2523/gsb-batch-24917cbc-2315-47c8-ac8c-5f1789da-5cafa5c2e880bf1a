@@ -30,20 +30,20 @@ class ImageInfo:
 class ImageExtractor:
     """Extract and save images from PDF pages."""
 
-    # Images that are at least this large in both dimensions are considered
-    # near-full-page images and are never saved.
-    NEAR_FULL_PAGE_RATIO = 0.90
+    # An image is only treated as a full-page background (and never saved)
+    # when it covers at least this fraction of BOTH page dimensions AND its
+    # edges align with the page edges (see FULL_PAGE_EDGE_TOLERANCE).
+    # Anything smaller — even an image filling most of the page — is kept.
+    FULL_PAGE_RATIO = 0.98
 
-    # If text blocks completely covered by an image occupy at least this
-    # fraction of the image area, the image is skipped.
-    TEXT_COVERAGE_RATIO = 0.80
+    # Tolerance (fraction of the page dimension) for the edge-alignment
+    # check when deciding whether a large image is a page background.
+    FULL_PAGE_EDGE_TOLERANCE = 0.03
 
-
-    # Small tolerance for PDF floating-point/layout differences when deciding
-    # whether an image completely covers a text block. This prevents visually
-    # coincident image/text boxes from being treated as unrelated objects just
-    # because one edge differs by a point or two.
-    TEXT_CONTAINMENT_PERCENT_TOLERANCE = 0.05
+    # If the union of the areas where text blocks overlap the image covers
+    # at least this fraction of the image area, the image is considered
+    # covered by text (e.g. a scanned page behind real text) and is skipped.
+    TEXT_COVERAGE_RATIO = 0.50
 
     def __init__(self, config, pdf_filename: str, image_dir: str):
         """Initialize extractor with configuration and output directory."""
@@ -66,7 +66,6 @@ class ImageExtractor:
         """
         image_list: List[ImageInfo] = []
         image_bboxes: List[Tuple[float, float, float, float]] = []
-        page_image_count = 0
 
         # Retrieve raw image metadata from PyMuPDF.
         image_info_list = page.get_image_info(xrefs=True)
@@ -104,7 +103,6 @@ class ImageExtractor:
                 img_width,
                 img_height,
                 text_blocks_bboxes,
-                page_image_count,
                 page,
             )
             image_list.append(image_info)
@@ -112,7 +110,6 @@ class ImageExtractor:
             # If the image passed all checks and is to be saved, remember its bbox.
             if image_info.saved:
                 image_bboxes.append(img_bbox)
-                page_image_count += 1
 
         return image_list, image_bboxes
 
@@ -125,39 +122,42 @@ class ImageExtractor:
         img_width: int,
         img_height: int,
         text_blocks_bboxes: Optional[List[Tuple[float, float, float, float]]],
-        page_image_count: int,
         page: pymupdf.Page,
     ) -> ImageInfo:
         """Validate and possibly save a single image.
 
         Rules applied:
 
-        1. Near-full-page images are never saved.
-           An image is considered near-full-page when its width is at least
-           ``NEAR_FULL_PAGE_RATIO`` of the page width and its height is at least
-           ``NEAR_FULL_PAGE_RATIO`` of the page height.
+        1. Full-page background images are never saved.
+           An image is only considered a background when it covers at least
+           ``FULL_PAGE_RATIO`` of both page dimensions AND its edges align
+           with the page edges.  Large illustrations that merely fill most
+           of a page are kept.
 
         2. Very small images are skipped using ``config.min_size_px``.
 
         3. Images violating margin rules are skipped.
 
-        4. For non-full-page images, if text blocks completely inside the image
-           collectively cover at least ``TEXT_COVERAGE_RATIO`` of the image width
-           and height, the image is skipped.
+        4. If text blocks overlap the image on at least
+           ``TEXT_COVERAGE_RATIO`` of its area, the image is skipped
+           (it is hidden behind the text, e.g. a scanned page background).
 
-        5. The per-page maximum item limit is applied.
+        5. Saving happens only when ``config.save_images`` is enabled.
 
-        6. Saving happens only when ``config.save_images`` is enabled.
+        The per-page item limit is NOT enforced here; it is applied by the
+        caller after image/drawing conflict resolution so that exactly the
+        first ``max_items_per_page`` surviving candidates (in document
+        order) are kept — deterministically.
         """
         bbox = BoundingBox.from_tuple(img_bbox)
         page_width = page.rect.width
         page_height = page.rect.height
 
         # ------------------------------------------------------------------
-        # Rule 1: near-full-page images are never saved.
+        # Rule 1: full-page background images are never saved.
         # Text extraction is independent and remains available in the output.
         # ------------------------------------------------------------------
-        if self._is_near_full_page(bbox, page_width, page_height):
+        if self._is_full_page_background(bbox, page_width, page_height):
             return ImageInfo(
                 img_idx=img_idx + 1,
                 xref=xref,
@@ -166,7 +166,7 @@ class ImageExtractor:
                 filename=None,
                 filepath=None,
                 skipped_reason=(
-                    f"near-full-page image "
+                    f"full-page background image "
                     f"({bbox.width:.0f}x{bbox.height:.0f}pts "
                     f"vs page {page_width:.0f}x{page_height:.0f}pts)"
                 ),
@@ -230,27 +230,7 @@ class ImageExtractor:
 
 
         # ------------------------------------------------------------------
-        # Rule 5: max items per page.
-        # ------------------------------------------------------------------
-        if (
-            self.config.max_items_per_page > 0
-            and page_image_count >= self.config.max_items_per_page
-        ):
-            return ImageInfo(
-                img_idx=img_idx + 1,
-                xref=xref,
-                page_num=page_num,
-                saved=False,
-                filename=None,
-                filepath=None,
-                skipped_reason="max limit reached",
-                width=img_width,
-                height=img_height,
-                bbox=bbox,
-            )
-
-        # ------------------------------------------------------------------
-        # Rule 6: final save decision.
+        # Rule 5: final save decision.
         # ------------------------------------------------------------------
         if self.config.save_images:
             return ImageInfo(
@@ -307,22 +287,37 @@ class ImageExtractor:
             img.saved = False
             img.skipped_reason = f"Save failed: {str(exc)}"
 
-    def _is_near_full_page(
+    def _is_full_page_background(
         self,
         bbox: BoundingBox,
         page_width: float,
         page_height: float,
     ) -> bool:
-        """Return True when the image occupies at least 90% of both page dimensions."""
+        """Return True only for genuine full-page background images.
+
+        An image qualifies only when it covers at least
+        ``FULL_PAGE_RATIO`` of both page dimensions AND its edges line up
+        with the page edges (within ``FULL_PAGE_EDGE_TOLERANCE``).  An
+        illustration that fills most of a page but leaves a visible
+        border is therefore kept, not mistaken for a background.
+        """
         if page_width <= 0 or page_height <= 0:
             return False
 
         width_ratio = bbox.width / page_width
         height_ratio = bbox.height / page_height
 
+        if width_ratio < self.FULL_PAGE_RATIO or height_ratio < self.FULL_PAGE_RATIO:
+            return False
+
+        x_tol = self.FULL_PAGE_EDGE_TOLERANCE * page_width
+        y_tol = self.FULL_PAGE_EDGE_TOLERANCE * page_height
+
         return (
-            width_ratio >= self.NEAR_FULL_PAGE_RATIO
-            and height_ratio >= self.NEAR_FULL_PAGE_RATIO
+            bbox.x0 <= x_tol
+            and bbox.y0 <= y_tol
+            and bbox.x1 >= page_width - x_tol
+            and bbox.y1 >= page_height - y_tol
         )
 
 
@@ -331,13 +326,14 @@ class ImageExtractor:
         image_bbox: BoundingBox,
         text_blocks_bboxes: Optional[List[Tuple[float, float, float, float]]],
     ) -> bool:
-        """
-        Return True when contained text blocks cover at least TEXT_COVERAGE_RATIO 
-        of the image area.
-        
-        Text blocks are considered "contained" if they lie within the image bounds, 
-        allowing for a percentage-based tolerance to handle slight layout shifts 
-        or blocks that are slightly larger than the image (e.g., up to 105%).
+        """Return True when text blocks overlap at least
+        ``TEXT_COVERAGE_RATIO`` of the image area.
+
+        Every text block that intersects the image contributes its
+        *overlap* area (clipped to the image bounds); the union of those
+        overlaps is compared against the image area.  This catches images
+        that are largely hidden behind body text even when the covering
+        text block extends beyond the image edges.
         """
         if not text_blocks_bboxes:
             return False
@@ -347,10 +343,6 @@ class ImageExtractor:
         if image_width <= 0 or image_height <= 0:
             return False
 
-        # Calculate absolute tolerance based on image dimensions and percentage
-        x_tolerance = self.TEXT_CONTAINMENT_PERCENT_TOLERANCE * image_width
-        y_tolerance = self.TEXT_CONTAINMENT_PERCENT_TOLERANCE * image_height
-        
         covered_rects: List[Tuple[float, float, float, float]] = []
 
         for text_bbox_tuple in text_blocks_bboxes:
@@ -358,26 +350,13 @@ class ImageExtractor:
                 continue
 
             text_bbox = BoundingBox.from_tuple(text_bbox_tuple)
-            
+
             # Skip degenerate boxes
             if text_bbox.width <= 0 or text_bbox.height <= 0:
                 continue
 
-            # Check spatial containment with percentage-based tolerance.
-            # This allows text blocks to be slightly larger than the image 
-            # (up to TEXT_CONTAINMENT_PERCENT_TOLERANCE on each side) and still be counted.
-            is_contained = (
-                text_bbox.x0 >= image_bbox.x0 - x_tolerance
-                and text_bbox.y0 >= image_bbox.y0 - y_tolerance
-                and text_bbox.x1 <= image_bbox.x1 + x_tolerance
-                and text_bbox.y1 <= image_bbox.y1 + y_tolerance
-            )
-            
-            if not is_contained:
-                continue
-
-            # Clip the text block to the image bounds for accurate area calculation.
-            # This ensures we only count the overlap, not the part sticking out.
+            # Clip the text block to the image bounds; only the overlap
+            # area counts towards the coverage.
             clipped_x0 = max(image_bbox.x0, text_bbox.x0)
             clipped_y0 = max(image_bbox.y0, text_bbox.y0)
             clipped_x1 = min(image_bbox.x1, text_bbox.x1)
@@ -390,10 +369,10 @@ class ImageExtractor:
         if not covered_rects:
             return False
 
-        # Calculate the union area of all contained text blocks to handle overlaps correctly
+        # Calculate the union area of all overlapping text blocks to handle overlaps correctly
         covered_area = self._rectangle_union_area(covered_rects)
         image_area = image_width * image_height
-        
+
         if image_area <= 0:
             return False
 

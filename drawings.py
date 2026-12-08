@@ -149,11 +149,10 @@ class DrawingExtractor:
                         stats.drawings_skipped_overlap += 1
                     continue
 
-            # Respect a global maximum number of drawings per page.
-            if self.config.max_items_per_page > 0 and valid_drawing_count >= self.config.max_items_per_page:
-                if stats is not None:
-                    stats.drawings_skipped_limit += 1
-                continue
+            # NOTE: the per-page item limit is NOT enforced here.  It is
+            # applied by the caller after image/drawing conflict resolution
+            # so that exactly the first ``max_items_per_page`` surviving
+            # clusters (in cluster order) are kept — deterministically.
 
             # If we reach this point the cluster is valid.
             valid_drawing_count += 1
