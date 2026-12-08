@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { distanceToEdge, gaussianBlur, rasterizeOutline, srgbToLinear, type Outline } from './raster'
+import { distanceToEdge, gaussianBlur, rasterizeOutline, solidCellMask, srgbToLinear, type Outline } from './raster'
 import { rasterize, type Crop, type PixelBox, type TraceSource } from './trace'
 
 /**
@@ -74,13 +74,23 @@ export function computeRelief(
   mask: ReliefMask | null,
 ): ReliefData {
   const data = rasterize(img, opts.resolution, crop)
-  if (opts.inflate && mask && mask.polygons.length) return inflate(data, opts, crop, mask)
   const { width: w, height: h } = data
+  // The cut mask is needed up front: with a cutout the height field is the subject's own, so the
+  // background must be excluded from the contrast stretch — otherwise a page that dominates the
+  // picture claims most of the [0,1] range and flattens the subject's shading into a narrow band.
+  const cutout = opts.cutout && !!mask && mask.polygons.length > 0
+  let maskGrid: Uint8Array | null = null
+  if (cutout || (opts.inflate && !!mask && mask.polygons.length > 0)) {
+    // Keep only points that belong to a solid mesh cell and break diagonal cell contacts, so the
+    // cut silhouette has no point-only edge flakes and the side walls stay manifold.
+    maskGrid = solidCellMask(rasterizeOutline(mask!, w, h), w, h)
+  }
+  if (opts.inflate && mask && mask.polygons.length) return inflate(data, opts, crop, maskGrid!)
   const heights = new Float32Array(w * h)
   if (opts.source !== 'flat') {
     linearLuminance(data.data, heights, opts.invert)
     if (opts.smooth > 0) gaussianBlur(heights, w, h, opts.smooth)
-    stretch(heights)
+    stretch(heights, maskGrid)
     const gamma = opts.contrast
     if (Math.abs(gamma - 1) > 1e-3) for (let i = 0; i < heights.length; i++) heights[i] = Math.pow(heights[i]!, gamma)
     if (opts.source === 'layers') {
@@ -88,12 +98,7 @@ export function computeRelief(
       for (let i = 0; i < heights.length; i++) heights[i] = Math.min(n - 1, Math.floor(heights[i]! * n)) / (n - 1)
     }
   }
-
-  let maskGrid: Uint8Array | null = null
-  if (opts.cutout && mask && mask.polygons.length) {
-    maskGrid = rasterizeOutline(mask, w, h)
-    for (let i = 0; i < heights.length; i++) if (!maskGrid[i]) heights[i] = 0
-  }
+  if (maskGrid) for (let i = 0; i < heights.length; i++) if (!maskGrid[i]) heights[i] = 0
   return { width: w, height: h, heights, mask: maskGrid, bbox: maskBounds(maskGrid, w, h), crop, mirror: false }
 }
 
@@ -102,10 +107,11 @@ export function computeRelief(
  * profile (`sqrt(1 - (1 - t)²)`, t = distance / rounding radius), which is what a real rounded
  * object's cross-section looks like. The picture's shading then dents the surface a little so
  * a drawn crease or a shadowed fold reads as a crease or a fold. The back mirrors the front.
+ * The mask has already been reduced to solid cells (see `solidCellMask`), so the walls join the
+ * front and back without non-manifold seams wherever two parts of the shape meet at a corner.
  */
-function inflate(data: ImageData, opts: ReliefOptions, crop: Crop, mask: ReliefMask): ReliefData {
+function inflate(data: ImageData, opts: ReliefOptions, crop: Crop, maskGrid: Uint8Array): ReliefData {
   const { width: w, height: h } = data
-  const maskGrid = rasterizeOutline(mask, w, h)
   const dist = distanceToEdge(maskGrid, w, h)
   const bbox = maskBounds(maskGrid, w, h)
   // Rounding radius: a share of the object's half-width, so a thin handle and a fat body on the
@@ -123,7 +129,7 @@ function inflate(data: ImageData, opts: ReliefOptions, crop: Crop, mask: ReliefM
     // Shading as dents: dark pixels sink by up to `detail` × 30% of the local height.
     const lum = linearLuminance(data.data, new Float32Array(w * h))
     if (opts.smooth > 0) gaussianBlur(lum, w, h, opts.smooth)
-    stretch(lum)
+    stretch(lum, maskGrid)
     const k = 0.3 * opts.detail
     for (let i = 0; i < heights.length; i++) heights[i] = heights[i]! * (1 - k * (1 - lum[i]!))
   }
@@ -161,15 +167,23 @@ function linearLuminance(px: Uint8ClampedArray, out: Float32Array, invert = fals
   return out
 }
 
-/** Stretch to [0,1] between the 0.5th and 99.5th percentile so one hot pixel cannot flatten the rest. */
-function stretch(f: Float32Array) {
+/**
+ * Stretch to [0,1] between the 0.5th and 99.5th percentile so one hot pixel cannot flatten the
+ * rest. With a mask, the percentiles are taken over the subject only: page pixels are excluded by
+ * the cutout, so counting them would let the background's tone claim the height range and compress
+ * the subject's own shading into a thin band.
+ */
+function stretch(f: Float32Array, mask: Uint8Array | null = null) {
   const bins = 2048
   const hist = new Uint32Array(bins)
+  let n = 0
   for (let i = 0; i < f.length; i++) {
+    if (mask && !mask[i]) continue
     const bin = Math.min(bins - 1, Math.max(0, (f[i]! * (bins - 1)) | 0))
     hist[bin] = hist[bin]! + 1
+    n++
   }
-  const n = f.length
+  if (n < 2) return
   let lo = 0, hi = bins - 1, acc = 0
   for (let i = 0; i < bins; i++) { acc += hist[i]!; if (acc >= n * 0.005) { lo = i; break } }
   acc = 0

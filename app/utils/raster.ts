@@ -125,3 +125,57 @@ export function distanceToEdge(mask: Uint8Array, w: number, h: number): Float32A
   for (let i = 0; i < f.length; i++) f[i] = Math.sqrt(f[i]!)
   return f
 }
+
+/**
+ * Reduce a point mask to exactly the points that belong to a solid mesh cell. The relief builder
+ * makes a cell solid only when all four of its corner points are inside; isolated or corner-only
+ * points therefore own no triangle and would only sit on the silhouette as stray edge flakes.
+ *
+ * Diagonal cell contacts are also broken: when two solid cells touch only at a corner, the wall
+ * builder converges four wall quads onto that one vertical edge — a non-manifold seam that opens
+ * as a hole where the side meets the face. Removing one cell of each such saddle separates the
+ * regions without moving the silhouette anywhere a triangle exists. A worklist revisits only the
+ * vertices affected by each removal, so total work stays proportional to the cell count.
+ */
+export function solidCellMask(mask: Uint8Array, w: number, h: number): Uint8Array {
+  if (w < 2 || h < 2) return new Uint8Array(w * h)
+  const cw = w - 1, ch = h - 1
+  const cell = new Uint8Array(cw * ch)
+  const inside = (x: number, y: number) => mask[y * w + x] === 1
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+    if (inside(x, y) && inside(x + 1, y) && inside(x, y + 1) && inside(x + 1, y + 1)) cell[y * cw + x] = 1
+  }
+  const solidAt = (cx: number, cy: number) => cx >= 0 && cy >= 0 && cx < cw && cy < ch && cell[cy * cw + cx] === 1
+  // Cell-grid vertex (gx,gy) joins cells NW(gx-1,gy-1) NE(gx,gy-1) SW(gx-1,gy) SE(gx,gy).
+  const dirty = new Uint8Array(cw * ch)
+  // Initial scan visits every vertex once; each removal re-enqueues at most four vertices.
+  const queue = new Int32Array(cw * ch * 5)
+  let head = 0, tail = 0
+  for (let gy = 0; gy < ch; gy++) for (let gx = 0; gx < cw; gx++) queue[tail++] = gy * cw + gx
+  const clearCell = (cx: number, cy: number) => {
+    if (!solidAt(cx, cy)) return
+    cell[cy * cw + cx] = 0
+    for (const [vx, vy] of [[cx, cy], [cx + 1, cy], [cx, cy + 1], [cx + 1, cy + 1]] as const) {
+      if (vx < 0 || vy < 0 || vx >= cw || vy >= ch) continue
+      const q = vy * cw + vx
+      if (!dirty[q]) { dirty[q] = 1; queue[tail++] = q }
+    }
+  }
+  while (head < tail) {
+    const q = queue[head++]!
+    dirty[q] = 0
+    const gx = q % cw, gy = (q / cw) | 0
+    const nw = solidAt(gx - 1, gy - 1), ne = solidAt(gx, gy - 1), sw = solidAt(gx - 1, gy), se = solidAt(gx, gy)
+    if (nw && se && !ne && !sw) clearCell(gx, gy)
+    else if (ne && sw && !nw && !se) clearCell(gx, gy - 1)
+  }
+  const out = new Uint8Array(w * h)
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+    if (!cell[y * cw + x]) continue
+    out[y * w + x] = 1
+    out[y * w + x + 1] = 1
+    out[(y + 1) * w + x] = 1
+    out[(y + 1) * w + x + 1] = 1
+  }
+  return out
+}

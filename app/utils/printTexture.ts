@@ -47,9 +47,11 @@ export function buildPrintTexture(img: PrintSource, trace: TraceResult, maxSize 
 /**
  * Push a silhouette's colours outward into the page. The mask is the outline itself, eroded by
  * ~5 trace pixels so anti-aliased edge pixels, JPEG ringing and the edge's own shadow line fall
- * outside and get padded over with clean interior colour. The padding is done on the GPU via
- * canvas compositing: the masked image is stamped under itself in rings of growing radius, then
- * flattened onto the average silhouette colour for anything further away.
+ * outside and get padded over with clean interior colour. Every outside pixel is filled by a
+ * breadth-first flood with the colour of the nearest interior pixel (Manhattan distance, ties in
+ * scan order): the ring just outside the outline therefore always carries the subject's own
+ * colour, even when the subject touches the canvas border or the background is not a flat page
+ * colour. The average interior colour is laid down first as a guaranteed opaque base.
  */
 function padSilhouette(src: HTMLCanvasElement, outline: Outline): HTMLCanvasElement {
   const w = src.width, h = src.height
@@ -69,34 +71,52 @@ function padSilhouette(src: HTMLCanvasElement, outline: Outline): HTMLCanvasElem
   const erodePx = Math.max(2, Math.round((w / outline.width) * 5))
   const eroded = erode(mask, w, h, erodePx)
 
-  // Average silhouette colour, used as the far-field fill.
+  // Average silhouette colour, used as the opaque far-field base and final fallback.
   let sr = 0, sg = 0, sb = 0, n = 0
   for (let i = 0, p = 0; i < eroded.length; i++, p += 4) {
     if (!eroded[i]) continue
     sr += px[p]!; sg += px[p + 1]!; sb += px[p + 2]!; n++
   }
-  const avg = n ? `rgb(${Math.round(sr / n)},${Math.round(sg / n)},${Math.round(sb / n)})` : '#808080'
-
-  // Masked image: alpha = eroded mask.
-  const masked = domCanvas(w, h)
-  for (let i = 0, p = 3; i < eroded.length; i++, p += 4) px[p] = eroded[i] ? 255 : 0
-  masked.getContext('2d')!.putImageData(data, 0, 0)
+  const avg = n ? [Math.round(sr / n), Math.round(sg / n), Math.round(sb / n)] : [128, 128, 128]
 
   const out = domCanvas(w, h)
-  const ctx = out.getContext('2d')!
-  ctx.drawImage(masked, 0, 0)
-  // Rings of offsets stamped underneath: 16 directions per radius, radii growing geometrically.
-  ctx.globalCompositeOperation = 'destination-over'
-  const radii = [1, 2, 3, 5, 8, 12, 18, 27, 40].map(r => Math.round(r * (w / 1024))).filter(r => r >= 1)
-  for (const r of radii) {
-    for (let d = 0; d < 16; d++) {
-      const a = (d / 16) * Math.PI * 2
-      ctx.drawImage(masked, Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r))
+  const octx = out.getContext('2d', { willReadFrequently: true })!
+  const outData = octx.createImageData(w, h)
+  const opx = outData.data
+  // Seed: interior pixels keep their own colour; every other pixel starts on the average fill.
+  const queue = new Int32Array(w * h)
+  let head = 0, tail = 0
+  for (let i = 0, p = 0; i < eroded.length; i++, p += 4) {
+    if (eroded[i]) {
+      opx[p] = px[p]!; opx[p + 1] = px[p + 1]!; opx[p + 2] = px[p + 2]!; opx[p + 3] = 255
+      queue[tail++] = i
+    } else {
+      opx[p] = avg[0]!; opx[p + 1] = avg[1]!; opx[p + 2] = avg[2]!; opx[p + 3] = 255
     }
   }
-  ctx.fillStyle = avg
-  ctx.fillRect(0, 0, w, h)
-  ctx.globalCompositeOperation = 'source-over'
+  if (n) {
+    // BFS over the four grid neighbours: a pixel is painted by the first interior region to reach
+    // it, i.e. its nearest interior colour. Reaching the canvas border needs nothing beyond the
+    // grid, so a subject cropped to the edge still pads with its own colour, never the page.
+    const reached = Uint8Array.from(eroded)
+    while (head < tail) {
+      const i = queue[head++]!
+      const x = i % w, y = (i / w) | 0
+      const sp = i * 4
+      const paint = (j: number) => {
+        if (reached[j]) return
+        reached[j] = 1
+        const dp = j * 4
+        opx[dp] = opx[sp]!; opx[dp + 1] = opx[sp + 1]!; opx[dp + 2] = opx[sp + 2]!; opx[dp + 3] = 255
+        queue[tail++] = j
+      }
+      if (x > 0) paint(i - 1)
+      if (x < w - 1) paint(i + 1)
+      if (y > 0) paint(i - w)
+      if (y < h - 1) paint(i + w)
+    }
+  }
+  octx.putImageData(outData, 0, 0)
   return out
 }
 
