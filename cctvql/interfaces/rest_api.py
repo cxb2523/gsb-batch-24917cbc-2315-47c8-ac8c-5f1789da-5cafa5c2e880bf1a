@@ -342,6 +342,14 @@ class RecognizeResponse(BaseModel):
     matches: list[FaceMatchResponse]
     face_count: int
     recognition_available: bool
+    #: True when the snapshot analysis was reused from the bounded cache /
+    #: coalesced in-flight request (URL recognition only).
+    cache_hit: bool = False
+    cache_source: str = ""
+    #: True when the snapshot could not be analysed (download/decoding/
+    #: detection/backend failure); ``message`` carries the explanation.
+    degraded: bool = False
+    message: str | None = None
 
 
 class PushRegisterRequest(BaseModel):
@@ -368,6 +376,11 @@ class EventSummaryResponse(BaseModel):
     snapshot_url: str | None
     clip_url: str | None
     faces: list[FaceMatchResponse]
+    # Face-comparison status for the event snapshot (degradation is reported
+    # here instead of silently returning an empty hit list).
+    face_cache_hit: bool = False
+    face_degraded: bool = False
+    face_message: str | None = None
 
 
 class LoginRequest(BaseModel):
@@ -674,14 +687,14 @@ async def delete_user(user_id: str, request: Request) -> dict[str, str]:
 async def root() -> HTMLResponse:
     """Serve the cctvQL Web UI."""
     index = Path(__file__).parent / "static" / "index.html"
-    return HTMLResponse(content=index.read_text())
+    return HTMLResponse(content=index.read_text(encoding="utf-8"))
 
 
 @app.get("/timeline", response_class=HTMLResponse)
 async def timeline_ui() -> HTMLResponse:
     """Serve the cctvQL Event Timeline UI."""
     page = Path(__file__).parent / "static" / "timeline.html"
-    return HTMLResponse(content=page.read_text())
+    return HTMLResponse(content=page.read_text(encoding="utf-8"))
 
 
 @app.post("/query", response_model=QueryResponse)
@@ -1334,6 +1347,9 @@ async def get_event_summary(
 
     # Optional face recognition
     face_matches: list[FaceMatchResponse] = []
+    face_cache_hit = False
+    face_degraded = False
+    face_message: str | None = None
     if include_faces and _face_registry is not None:
         snapshot_url = event.snapshot_url or event.thumbnail_url
         if snapshot_url:
@@ -1347,6 +1363,9 @@ async def get_event_summary(
                 )
                 for m in result.matches
             ]
+            face_cache_hit = result.cache_hit
+            face_degraded = result.degraded
+            face_message = result.message or None
 
     return EventSummaryResponse(
         event_id=event.id,
@@ -1358,6 +1377,9 @@ async def get_event_summary(
         snapshot_url=event.snapshot_url,
         clip_url=event.clip_url,
         faces=face_matches,
+        face_cache_hit=face_cache_hit,
+        face_degraded=face_degraded,
+        face_message=face_message,
     )
 
 
@@ -1485,6 +1507,8 @@ async def recognize_faces(
         ],
         face_count=result.face_count,
         recognition_available=result.recognition_available,
+        degraded=result.degraded,
+        message=result.message or None,
     )
 
 
@@ -1514,6 +1538,8 @@ async def search_faces_in_event(event_id: str, request: Request) -> RecognizeRes
             matches=[],
             face_count=0,
             recognition_available=True,
+            degraded=True,
+            message="Event has no snapshot URL available for face recognition.",
         )
 
     result = await _face_registry.recognise_url(snapshot_url)
@@ -1529,6 +1555,10 @@ async def search_faces_in_event(event_id: str, request: Request) -> RecognizeRes
         ],
         face_count=result.face_count,
         recognition_available=result.recognition_available,
+        cache_hit=result.cache_hit,
+        cache_source=result.cache_source,
+        degraded=result.degraded,
+        message=result.message or None,
     )
 
 

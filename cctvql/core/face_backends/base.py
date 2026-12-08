@@ -29,6 +29,23 @@ class BaseFaceBackend(ABC):
     #: Dimensionality of the embedding vectors produced by this backend.
     embedding_dim: int = 128
 
+    #: Distance-metric family used by :meth:`compare` — ``"euclidean"`` or
+    #: ``"cosine"``.  Together with the class name and ``embedding_dim`` this
+    #: identifies the embedding space so caches can be namespaced per backend.
+    metric: str = "euclidean"
+
+    @property
+    def backend_id(self) -> str:
+        """
+        Stable identity of the embedding space this backend operates in.
+
+        Snapshot analysis caches and roster embedding provenance use this id
+        to guarantee that a result produced by one backend (different vector
+        dimension or distance metric) is never reused by another backend.
+        """
+        dim = getattr(self, "embedding_dim", 0) or 0
+        return f"{type(self).__name__}:{self.metric}:dim={dim}"
+
     @property
     @abstractmethod
     def available(self) -> bool:

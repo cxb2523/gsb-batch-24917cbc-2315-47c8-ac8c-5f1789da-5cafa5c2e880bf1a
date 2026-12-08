@@ -54,6 +54,7 @@ class InsightFaceBackend(BaseFaceBackend):
         ]
         self.tolerance = _DEFAULT_COSINE_TOLERANCE
         self.embedding_dim = _EMBEDDING_DIM
+        self.metric = "cosine"
         self._app: Any = None  # lazy-initialised on first use
 
     @property

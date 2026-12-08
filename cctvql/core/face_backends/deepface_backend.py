@@ -74,6 +74,7 @@ class DeepFaceBackend(BaseFaceBackend):
         self._enforce_detection = enforce_detection
         self.tolerance = _DEFAULT_COSINE_TOLERANCE
         self.embedding_dim = _MODEL_DIMS.get(model_name, 512)
+        self.metric = "cosine"
 
     @property
     def available(self) -> bool:

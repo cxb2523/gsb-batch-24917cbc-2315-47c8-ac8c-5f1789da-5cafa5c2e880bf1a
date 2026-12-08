@@ -34,6 +34,7 @@ class DlibBackend(BaseFaceBackend):
 
     tolerance: float = 0.6
     embedding_dim: int = 128
+    metric: str = "euclidean"
 
     @property
     def available(self) -> bool:
