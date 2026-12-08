@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -26,6 +27,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import config
+import image_pipeline
 from discover_common import (  # noqa: F401  兼容外部 `from gui_crawler import ...`
     EXTENSION_CATEGORY,
     apply_rules,
@@ -178,6 +180,81 @@ def browser_headers(referer: str | None = None) -> dict:
     return headers
 
 
+def preview_source_url(r: Resource) -> str:
+    """选择生成预览用的源 URL：优先页面原始缩略图（通常更小更快），否则资源直链。"""
+    pv = getattr(r, "preview_url", "") or ""
+    if pv.startswith(("http://", "https://")) and pv != r.url:
+        return pv
+    raw = getattr(r, "raw_url", "") or ""
+    if raw.startswith(("http://", "https://")):
+        return raw
+    return r.url if (r.url or "").startswith(("http://", "https://")) else ""
+
+
+def build_resource_preview(r: Resource, preview_dir: str = "",
+                           session: FetchSession | None = None) -> str:
+    """为单个图片资源生成本地小预览，返回预览文件路径；任何失败返回 ""。
+
+    流程：URL 哈希键 -> 已有合规缓存直接复用（跨轮幂等）-> 流式下载原图到
+    临时文件（分块写盘，不把整图读进内存）-> image_pipeline 生成限边小预览
+    -> 删除临时原图。解码失败/网络失败都只返回空串，由调用方保留列表条目，
+    绝不向发现流程抛异常。
+    """
+    src_url = preview_source_url(r)
+    if not src_url:
+        return ""
+    pdir = preview_dir or getattr(config, "IMAGE_PREVIEW_DIR", "") or ""
+    key = image_pipeline.preview_key_for_url(src_url)
+    try:
+        cached = image_pipeline.find_existing_preview(key, pdir)
+        if cached:
+            r.preview_path = cached
+            return cached
+    except Exception:
+        pass
+
+    sess = session
+    own_session = sess is None
+    tmp_path = ""
+    try:
+        if sess is None:
+            sess = FetchSession()
+        fd, tmp_path = tempfile.mkstemp(prefix=".prev-src-", suffix=".img")
+        os.close(fd)
+        headers = browser_headers(referer=getattr(r, "page_url", "") or None)
+        headers = {k: v for k, v in headers.items()
+                   if k.lower() not in ("accept-encoding",)}
+        headers.setdefault("Accept-Encoding", "identity")
+        written = 0
+        with open(tmp_path, "wb") as f:
+            for chunk, _total in sess.iter_content(src_url, headers=headers,
+                                                  chunk_size=65536, timeout=20):
+                if chunk:
+                    f.write(chunk)
+                    written += len(chunk)
+        # 空响应或无法解码：不生成预览（条目仍由 Discoverer 保留）
+        if written <= 0 or image_pipeline.peek_image(tmp_path) is None:
+            return ""
+        info = image_pipeline.ensure_preview(tmp_path, key, pdir)
+        path = (info or {}).get("path", "") or ""
+        if path:
+            r.preview_path = path
+        return path
+    except Exception:
+        return ""
+    finally:
+        if tmp_path:
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        if own_session and sess is not None:
+            try:
+                sess.close()
+            except Exception:
+                pass
+
+
 class Statistics:
     """线程安全的下载统计。"""
 
@@ -209,19 +286,28 @@ class Resource:
 
     def __init__(self, url: str, page_url: str = "", title: str = "",
                  preview_url: str = "", name: str = "", size: int = 0,
-                 content_type: str = "", raw_url: str = ""):
+                 content_type: str = "", raw_url: str = "",
+                 category: str = "", kind: str = "",
+                 preview_path: str = "", local_path: str = "",
+                 width: int = 0, height: int = 0):
         self.url = url
         self.raw_url = raw_url        # 真实媒体直链（备用解析提供；可能被反爬改用页面 URL）
         self.page_url = page_url
         self.title = title or ""
-        self.preview_url = preview_url  # 封面/缩略图地址（可为空）
+        self.preview_url = preview_url  # 封面/缩略图远程地址（可为空）
+        # 发现阶段生成的本地小预览图路径（image_pipeline；解码失败为空串）
+        self.preview_path = preview_path or ""
+        # 保存阶段规整后的本地图片最终路径（通用格式/限边/保透明）
+        self.local_path = local_path or ""
         self.name = name or basename_from_url(url)
         self.size = size
         self.content_type = content_type
-        self.category = classify_url(url)
-        self.kind = DISPLAY_KIND.get(self.category, "file")
-        self.width = 0      # 宽（像素），未知为 0
-        self.height = 0     # 高（像素），未知为 0
+        # 允许调用方（如 headless 从 to_dict 重建）显式带回分类；
+        # 未提供时按 URL 重新分类，保持历史行为。
+        self.category = category or classify_url(url)
+        self.kind = kind or DISPLAY_KIND.get(self.category, "file")
+        self.width = int(width or 0)  # 宽（像素），未知为 0
+        self.height = int(height or 0)  # 高（像素），未知为 0
 
     @property
     def is_media(self) -> bool:
@@ -234,11 +320,15 @@ class Resource:
             "page_url": self.page_url,
             "title": self.title,
             "preview_url": self.preview_url,
+            "preview_path": self.preview_path,
+            "local_path": self.local_path,
             "name": self.name,
             "size": self.size,
             "content_type": self.content_type,
             "category": self.category,
             "kind": self.kind,
+            "width": self.width,
+            "height": self.height,
         }
 
 
@@ -279,11 +369,17 @@ class Discoverer:
 
     def __init__(self, session: FetchSession | None = None, render_mode: bool = False,
                  stop_event: threading.Event | None = None,
-                 on_resource: Callable | None = None):
+                 on_resource: Callable | None = None,
+                 generate_previews: bool | None = None,
+                 preview_dir: str = ""):
         self.session = session or FetchSession()
         self.render_mode = render_mode  # 渲染模式：入口页经无头浏览器渲染后再解析
         self.stop_event = stop_event    # 非空时各阶段检查；置位则提前停止并返回已收集部分
         self.on_resource = on_resource  # 每确认一个有效资源就回调（流式上屏）
+        # 发现后为图片生成本地小预览（None=读 config.IMAGE_PREVIEW_ENABLED）
+        self.generate_previews = (config.IMAGE_PREVIEW_ENABLED
+                                  if generate_previews is None else generate_previews)
+        self.preview_dir = preview_dir or getattr(config, "IMAGE_PREVIEW_DIR", "") or ""
         self.filtered_count = 0  # 本次发现中被过滤的图标/极小文件数
         self.filtered_icons = 0  # 被图标规则过滤的数量
         self.pages_followed = 0  # 本次实际跟随的分页数（>0 表示翻过页）
@@ -585,12 +681,35 @@ class Discoverer:
                 resources.append(r)
             if resources:
                 title = title or "(签名接口站)"
+        # 发现即预览：为每个图片资源生成本地小图（逐条隔离，失败只留空 preview_path，
+        # 条目仍在列表中；视频/音频/文档等其他类型不处理，保持原样）
+        if self.generate_previews:
+            self._attach_image_previews(resources)
+
         # 统计：页面数与各类别资源数（供 stats.summary() 显示）
         st = _get_stats()
         st.add_page(1 + self.pages_followed)
         for r in resources:
             st.add_category(r.category or r.kind, 1)
         return resources, title
+
+    def _attach_image_previews(self, resources: list["Resource"]) -> None:
+        """顺序为图片资源补本地预览路径。
+
+        顺序处理 + 流式落临时文件 + image_pipeline 内解码锁，保证内存有界；
+        单个资源任何异常（网络/解码/磁盘）都被吞掉并把 preview_path 置空，
+        整批发现绝不因此中断或崩溃。
+        """
+        for r in resources:
+            if self.stopped:
+                break
+            if getattr(r, "kind", "") != "image":
+                continue
+            try:
+                path = build_resource_preview(r, self.preview_dir, self.session)
+                r.preview_path = path or ""
+            except Exception:
+                r.preview_path = ""
 
     def _page_follow_links(self, soup, base_url: str) -> tuple[list[str], str]:
         """找出后续分页 URL，返回 (应跟随的页面列表, 跟随模式)。
@@ -1089,8 +1208,15 @@ class Downloader:
         for attempt in range(retries + 1):
             try:
                 self._download_attempt(r, dl_url, headers, tmp, dest)
+                # 图片保存规整：统一通用格式（JPEG/PNG/GIF）、最长边 <=1920、
+                # 保留透明；幂等复用合规产物。规整失败不判下载失败，保留原始文件。
+                final_path = dest
+                if r.kind == "image":
+                    norm = self._normalize_saved_image(r, dest)
+                    if norm and norm.get("path"):
+                        final_path = norm["path"]
                 _st = _get_stats()
-                size = os.path.getsize(dest) if os.path.exists(dest) else 0
+                size = os.path.getsize(final_path) if os.path.exists(final_path) else 0
                 _st.add_downloaded(1, size)
                 _st.add_category(r.kind, 1)
                 # 全局下载存档：成功即记录（原链接 + 高清/回退地址都记，防止
@@ -1099,6 +1225,7 @@ class Downloader:
                 for u in {r.url, dl_url, getattr(r, "raw_url", "") or ""}:
                     if u:
                         _arch_record(u, size)
+                r.local_path = final_path
                 return r.name, True, ""
             except _DownloadError as exc:
                 last_reason = exc.reason
@@ -1131,6 +1258,41 @@ class Downloader:
         _get_stats().add_failed(1, reason=reason,
                                 host=(urlparse(r.url).hostname or "") or "")
         return r.name, False, reason
+
+    def _normalize_saved_image(self, r: Resource, dest: str) -> dict | None:
+        """下载落盘后的图片规整：通用格式 + 最长边 1920 + 保留透明。
+
+        - 产物路径由 image_pipeline 按透明性稳定推导（webp/原图 -> .jpg/.png）；
+        - 已存在合规产物时管线直接复用，重复保存不新增文件、不改哈希；
+        - 规整成功且扩展名变化时删除原始格式文件，避免超大/webp 原件残留占空间；
+        - 任何异常返回 None：原始下载文件保留，下载仍记成功（坏图由发现/预览
+          环节的解码校验与本方法的容错共同覆盖，不拖垮批量）。
+        """
+        try:
+            info = image_pipeline.normalize_image(
+                dest, max_edge=int(getattr(config, "IMAGE_SAVE_MAX_EDGE", 1920)),
+                quality=int(getattr(config, "IMAGE_JPEG_QUALITY", 90)))
+            final = info.get("path") or dest
+            if os.path.abspath(final) != os.path.abspath(dest):
+                try:
+                    if os.path.exists(dest):
+                        os.remove(dest)
+                except OSError:
+                    pass
+            if info.get("width"):
+                r.width = int(info["width"])
+            if info.get("height"):
+                r.height = int(info["height"])
+            r.local_path = final
+            return info
+        except Exception as exc:
+            try:
+                import logging
+                logging.getLogger("webscoop").warning(
+                    "图片规整失败，保留原始文件 %s: %s", dest, exc)
+            except Exception:
+                pass
+            return None
 
     def _download_attempt(self, r: Resource, dl_url: str, headers: dict,
                           tmp: str, dest: str):

@@ -133,7 +133,19 @@ def fetch_image(res: Resource, max_box: tuple[int, int] | None = None):
 
 
 def load_thumb(res: Resource) -> ImageTk.PhotoImage:
-    """尝试加载真实缩略图/封面，失败时生成占位图。"""
+    """尝试加载真实缩略图/封面，失败时生成占位图。
+
+    优先使用发现阶段生成的本地小预览（preview_path：即时、离线、不重复请求）；
+    没有本地预览时回退到远程缩略图拉取。
+    """
+    local = getattr(res, "preview_path", "") or ""
+    if local and os.path.isfile(local):
+        try:
+            img = Image.open(local)
+            img.thumbnail((THUMB_SIZE, THUMB_SIZE))
+            return ImageTk.PhotoImage(img)
+        except Exception:
+            pass
     try:
         img = fetch_image(res, (THUMB_SIZE, THUMB_SIZE))
         return ImageTk.PhotoImage(img)

@@ -136,6 +136,19 @@ LLM_TIMEOUT = int(os.environ.get("RESOURCES_LLM_TIMEOUT", "120"))
 LLM_CONFIG_FILE = os.environ.get("RESOURCES_LLM_CONFIG_FILE",
                                  os.path.join(BASE_DIR, "llm_config.json"))
 
+# ---------------- 图片预览与保存规整（发现即预览 / 保存统一格式） ----------------
+# 发现阶段是否为图片资源生成本地小图预览（失败逐条隔离，不影响发现结果）
+IMAGE_PREVIEW_ENABLED = os.environ.get("RESOURCES_IMAGE_PREVIEW", "1") == "1"
+# 预览图最长边（像素）；预览文件体积小，供资源列表/界面即时展示
+IMAGE_PREVIEW_MAX_EDGE = int(os.environ.get("RESOURCES_PREVIEW_MAX_EDGE", "320"))
+# 保存图片的最长边上限：超过则等比缩小，绝不放大
+IMAGE_SAVE_MAX_EDGE = int(os.environ.get("RESOURCES_IMAGE_MAX_EDGE", "1920"))
+# 不透明图片统一转 JPEG 时的质量（通用格式、体积可控）
+IMAGE_JPEG_QUALITY = int(os.environ.get("RESOURCES_IMAGE_JPEG_QUALITY", "90"))
+# 本地预览缓存目录（默认信息目录下 .previews；按资源 URL 哈希命名，跨轮复用）
+IMAGE_PREVIEW_DIR = os.environ.get(
+    "RESOURCES_PREVIEW_DIR", os.path.join(INFORMATION_DIR, ".previews"))
+
 # ---------------- 统一格式选择 ----------------
 # 适配器/接口提取的多清晰度候选，按此 spec 挑主 url（format_selector 语法，
 # 如 best[height<=1080] / worst；可用环境变量 RESOURCES_FORMAT_SPEC 覆盖）

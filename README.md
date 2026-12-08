@@ -5,6 +5,7 @@
 ## 核心功能
 
 - **一键发现**：自动提取页内资源直链，流式上屏、分页跟随、详情页高清图跟进，预览勾选批量下载；
+- **图片预览与规整**：图片资源发现后即生成本地小图预览（最长边默认 320px，按 URL 哈希缓存、跨轮复用），列表无需依赖远程链接即可判断内容；个别图片损坏/无法解码时该条目仍正常出现在列表，整批发现不中断。保存时统一转为通用格式（不透明 → JPEG、带透明 → PNG、动画 GIF 保留），最长边一律 ≤1920px 且只缩不放，透明通道原样保留（绝不铺黑底）；产物原子落盘 + 合规文件复用，同一资源重复保存不产生重复/损坏文件；处理全程基于文件流式解码并串行化，200 张批次内存峰值约 170MB、不随数量线性增长（见 `image_pipeline.py`）；
 - **平台适配器**（抖音/快手/小红书/B站）：命中平台自动「渲染 + 捕获签名接口 + 提取直链」，支持分享短链；B 站取 DASH 流（默认封顶 1080p）；
 - **智能下载**：MIME 类型识别 + 按分类落盘、文件名模板、断点续载、失败重试；支持 **m3u8 分片合并（含 AES-128 解密）**；
 - **全局下载存档**：已下载 URL 持久化，定时跟进博主主页只抓新增；404 死链自动记录跳过；
@@ -92,9 +93,16 @@ GET  /api/health       → {"ok": true, "version": "1.0.8"}
 ## 测试
 
 ```bash
-python tests/run_all.py    # 全量回归（单元 + 端到端，共 19 套）
+python tests/run_all.py    # 全量回归（单元 + 端到端，共 22 套）
 python tests/run_all.py unit
+python tests/unit_image_pipeline.py   # 图片预览/规整纯逻辑 77 项断言
+python tests/e2e_image_pipeline.py    # 混合批次发现+保存+重复幂等端到端
 ```
+
+图片管线的可调项（环境变量）：`RESOURCES_PREVIEW_MAX_EDGE`（预览最长边，默认 320）、
+`RESOURCES_IMAGE_MAX_EDGE`（保存最长边，默认 1920）、`RESOURCES_IMAGE_JPEG_QUALITY`
+（默认 90）、`RESOURCES_PREVIEW_DIR`（预览缓存目录，默认 `information/.previews`）、
+`RESOURCES_IMAGE_PREVIEW=0` 可关闭发现阶段预览生成。
 
 ## 项目结构
 
@@ -105,6 +113,7 @@ webscoop/
 ├── server.py               # REST API（stdlib 实现，零新增依赖）
 ├── headless.py             # 无头核心：任务注册表（CLI/API 共用）
 ├── gui_crawler.py          # 发现与下载核心
+├── image_pipeline.py       # 图片本地小预览 + 保存规整（JPEG/PNG/GIF、≤1920、保透明、幂等、内存有界）
 ├── gui_fetch.py            # 统一 HTTP 层（TLS 指纹 + Scrapling 兜底）
 ├── discover_common.py      # 分类 / MIME / 高清变换 / 模板
 ├── renderer.py             # Playwright 渲染 + 接口捕获

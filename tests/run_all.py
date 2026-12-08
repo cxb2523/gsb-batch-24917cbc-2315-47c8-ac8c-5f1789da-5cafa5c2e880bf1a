@@ -16,6 +16,7 @@ TESTS = os.path.join(ROOT, "tests")
 
 SUITES = {
     "unit_common": "发现核心逻辑:视频择优 / 极小文件 / 高清 / og / 文件头",
+    "unit_image_pipeline": "图片预览+保存规整:限边1920 / 透明保留 / 通用格式 / 幂等哈希 / 坏图隔离",
     "unit_format_selector": "格式选择器:spec 解析 / 条件过滤 / best-worst / URL 择优",
     "unit_download_archive": "下载存档/死链表:URL 归一 / 记录-命中闭环 / 持久化",
     "unit_hotsearch": "热搜榜:B站热榜解析 / 接口错误 / 截断",
@@ -30,6 +31,7 @@ SUITES = {
     "unit_server": "REST API:路由 / 鉴权 / 入参校验 / 任务接线(回环)",
     "unit_adapters": "平台适配器:注册表 / 匹配 / 四平台 fixture 提取 / 去重择优",
     "e2e_stream": "Discoverer 流式回调 + 可打断(本地 HTTP,30 延迟图片)",
+    "e2e_image_pipeline": "图片预览+规整端到端:混合批次/320预览/1920限边/透明/重复幂等",
     "e2e_mime": "管道 MIME 嗅探(无扩展名链接按 Content-Type 归类)",
     "e2e_retry": "下载重试 + failures.json 持久化与清理",
     "e2e_scrapy_stats": "Scrapy CLI 统计闭环:发现/下载/失败分布 + stats.json 落盘",
