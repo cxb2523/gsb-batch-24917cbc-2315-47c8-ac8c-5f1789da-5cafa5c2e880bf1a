@@ -1,0 +1,68 @@
+services:
+  mapping-backend:
+    restart: "no"
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mapping-backend
+    env_file:
+      - .env
+    environment:
+      DB_HOST: mapping-postgres
+      DB_PORT: 5432
+      MEDIA_ROOT: /app/server/media
+      MAX_UPLOAD_BYTES: 524288000
+    volumes:
+      - ./backend/server:/app/server
+      - media_data:/app/server/media
+    depends_on:
+      mapping-postgres:
+        condition: service_healthy
+
+  mapping-frontend:
+    restart: "no"
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mapping-frontend
+    depends_on:
+      - mapping-backend
+
+  mapping-proxy:
+    restart: "no"
+    build:
+      context: ./proxy
+      dockerfile: Dockerfile
+    container_name: mapping-proxy
+    networks:
+      - default
+      - proxy
+    depends_on:
+      - mapping-backend
+      - mapping-frontend
+    volumes:
+      - media_data:/srv/mapping-media:ro
+
+  mapping-postgres:
+    restart: "no"
+    image: postgres:16-alpine
+    container_name: mapping-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  media_data:
+
+networks:
+  proxy:
+    external: true
