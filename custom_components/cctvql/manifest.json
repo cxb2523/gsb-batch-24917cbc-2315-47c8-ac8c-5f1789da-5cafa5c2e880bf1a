@@ -1,0 +1,11 @@
+{
+  "domain": "cctvql",
+  "name": "cctvQL",
+  "codeowners": ["@arunrajiah"],
+  "config_flow": true,
+  "documentation": "https://github.com/arunrajiah/cctvql/blob/main/docs/home-assistant.md",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/arunrajiah/cctvql/issues",
+  "requirements": [],
+  "version": "1.0.5"
+}
