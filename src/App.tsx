@@ -59,7 +59,15 @@ export default function App() {
     renderer.startLoop(undefined, setFps);
     rendererRef.current = renderer;
 
+    // Lightweight handle for automated multi-round probes (grid snapshot /
+    // authoritative matrix). Not used by the UI itself.
+    window.__AURA__ = {
+      renderer,
+      getSnapshot: () => renderer.getGridSnapshot(),
+    };
+
     return () => {
+      delete window.__AURA__;
       renderer.stopLoop();
       renderer.dispose();
       debugTex.dispose();
@@ -172,7 +180,9 @@ export default function App() {
   const handleExportPng = useCallback(async () => {
     const renderer = rendererRef.current;
     if (!renderer) return;
-    renderer.render(); // ensure latest frame is in the preserved buffer
+    // The animation loop continuously refreshes the Edge/Char FBOs, and the
+    // PNG is drawn from the authoritative CharFBO matrix (not the WebGL
+    // canvas), so no blocking extra render is needed on the click path.
     const blob = await renderer.exportPng();
     if (!blob) return;
     const url = URL.createObjectURL(blob);
@@ -182,13 +192,15 @@ export default function App() {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    // Delay revocation so the download manager has consumed the blob even under
+    // heavy repeated exports; the URL itself is tiny and one-shot.
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
   }, []);
 
   const handleCopyText = useCallback(async () => {
     const renderer = rendererRef.current;
     if (!renderer) return;
-    renderer.render();
+    // The rAF loop keeps the CharFBO matrix current; read it back directly.
     const text = renderer.generateAsciiText();
     if (!text) return;
     try {

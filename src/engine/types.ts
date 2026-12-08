@@ -22,14 +22,16 @@ export interface RendererConfig {
 }
 
 export interface GlyphMetrics {
-  glyphW: number;
-  glyphH: number;
   /** Number of glyph columns in the atlas grid. */
   cols: number;
   /** Number of glyph rows in the atlas grid. */
   rows: number;
-  /** Side length of the square power-of-two atlas canvas. */
-  atlasSize: number;
+  /** Pixel side of each square glyph slot in the atlas canvas. */
+  slotPx: number;
+  /** Atlas canvas width in pixels (= cols * slotPx). */
+  atlasWidth: number;
+  /** Atlas canvas height in pixels (= rows * slotPx). */
+  atlasHeight: number;
   /** Total number of unique characters in the atlas. */
   charCount: number;
 }
