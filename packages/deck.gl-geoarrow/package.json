@@ -1,0 +1,57 @@
+{
+  "name": "@geoarrow/deck.gl-geoarrow",
+  "version": "0.4.2",
+  "description": "",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc --build tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/geoarrow/deck.gl-geoarrow.git"
+  },
+  "author": "Kyle Barron <kylebarron2@gmail.com>",
+  "license": "MIT",
+  "peerDependencies": {
+    "@deck.gl/aggregation-layers": "^9.0.0",
+    "@deck.gl/core": "^9.0.0",
+    "@deck.gl/geo-layers": "^9.0.0",
+    "@deck.gl/layers": "^9.0.0",
+    "@math.gl/polygon": "^4.1.0",
+    "apache-arrow": ">=15"
+  },
+  "devDependencies": {
+    "@deck.gl/aggregation-layers": "^9.2.1",
+    "@deck.gl/core": "^9.2.1",
+    "@deck.gl/geo-layers": "^9.2.1",
+    "@deck.gl/layers": "^9.2.1",
+    "@math.gl/polygon": "^4.1.0",
+    "apache-arrow": ">=15",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.8",
+    "vitest": "^4.1.4"
+  },
+  "volta": {
+    "extends": "../../package.json"
+  },
+  "dependencies": {
+    "@geoarrow/geoarrow-js": "^0.3.0",
+    "threads": "^1.7.0"
+  }
+}
