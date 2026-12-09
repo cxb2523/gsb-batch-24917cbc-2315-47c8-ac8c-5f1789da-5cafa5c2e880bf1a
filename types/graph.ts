@@ -57,11 +57,19 @@ export interface CrawlResult {
   communities: Community[];
   crawledAt: string;
   positions: { [key: string]: { x: number; y: number } };
+  /** Viewport state carried by share links so restores match the exported view. */
+  view?: SharedGraphView;
   progress?: CrawlProgress;
   partial?: boolean;
   failedTitles?: string[];
   /** Updated metrics for nodes not included in `nodes` (used by expand deltas). */
   metrics?: { [nodeId: string]: NodeMetrics };
+}
+
+/** Camera and framing recorded when a share link is created. */
+export interface SharedGraphView {
+  camera: { x: number; y: number; ratio: number; angle: number };
+  bbox: { x: [number, number]; y: [number, number] } | null;
 }
 
 export interface SearchResult {

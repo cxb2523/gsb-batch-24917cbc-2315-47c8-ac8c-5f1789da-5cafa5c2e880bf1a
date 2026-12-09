@@ -7,6 +7,7 @@ import { EdgeArrowProgram, EdgeLineProgram } from 'sigma/rendering';
 import { Download, Link as LinkIcon } from 'lucide-react';
 import type { CrawlResult, WikiNode, PathResult } from '@/types/graph';
 import { getFocusCameraTarget } from '@/lib/cameraFocus';
+import { canvasToPng, composeSceneCapture, drawSceneLayers, evaluateExportReadiness, rasterizeBackdrop, releaseCanvas, screenshotFileName, triggerPngDownload } from '@/lib/graphCapture';
 import { getCommunityColor, getNodeSize, hslToRgbColor } from '@/lib/graphAnalysis';
 import { syncGraphData } from '@/lib/graphSync';
 import { computeRobustBounds } from '@/lib/layoutMetrics';
@@ -18,6 +19,22 @@ import { useNodeSummary, usePrefetchNodeSummary } from './useNodeSummary';
 const HOVER_PREFETCH_DWELL_MS = 300;
 const NODE_ARRIVAL_DURATION_MS = 240;
 const NODE_ARRIVAL_STAGGER_MS = 32;
+
+// Sigma's stage-leave handler emits `leaveNode` without clearing its private
+// `hoveredNode`, so the next render can redraw a stale hover box. The field is
+// not part of the public type, hence the local interface below.
+interface SigmaHoverState {
+  hoveredNode?: string | null;
+  hoveredEdge?: string | null;
+  highlightedNodes?: Set<string>;
+}
+
+function clearSigmaHover(sigma: Sigma): void {
+  const state = sigma as unknown as SigmaHoverState;
+  state.hoveredNode = null;
+  state.hoveredEdge = null;
+  state.highlightedNodes?.clear();
+}
 
 interface NodeArrival {
   startedAt: number;
@@ -98,6 +115,12 @@ export function GraphCanvas({
   const [shareBusy, setShareBusy] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
   const [manualLink, setManualLink] = useState('');
+  const [exportPhase, setExportPhase] = useState<'idle' | 'waiting' | 'capturing'>('idle');
+  const exportPhaseRef = useRef<'idle' | 'waiting' | 'capturing'>('idle');
+  const captureRequestRef = useRef<((scene: HTMLCanvasElement | null) => void) | null>(null);
+  const captureTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const downloadCleanupRef = useRef<(() => void) | null>(null);
+  const unmountedRef = useRef(false);
   const [communityLabels, setCommunityLabels] = useState<Array<{
     id: number;
     label: string;
@@ -170,6 +193,7 @@ export function GraphCanvas({
   useEffect(() => {
     if (!containerRef.current) return;
 
+    unmountedRef.current = false;
     const mountContainer = containerRef.current;
     if (mountContainer.clientHeight === 0 || mountContainer.clientWidth === 0) {
       if (typeof ResizeObserver !== 'undefined') {
@@ -384,6 +408,23 @@ export function GraphCanvas({
     });
 
     sigmaRef.current = sigma;
+    // Capture in the same frame Sigma finished drawing: the WebGL layers use
+    // preserveDrawingBuffer=false, so their pixels are only readable before
+    // the next render clears them.
+    sigma.on('afterRender', () => {
+      const pending = captureRequestRef.current;
+      if (!pending) return;
+      captureRequestRef.current = null;
+      const canvases = sigma.getCanvases();
+      const source = canvases.nodes;
+      let result: HTMLCanvasElement | null = null;
+      try {
+        result = drawSceneLayers(canvases, source?.width ?? 0, source?.height ?? 0);
+      } catch {
+        result = null;
+      }
+      pending(result);
+    });
     const updateResponsiveLabelDensity = () => {
       const isCompact = window.innerWidth <= 700;
       if (compactLabelsRef.current === isCompact) return;
@@ -454,6 +495,9 @@ export function GraphCanvas({
       hoveredNodeRef.current = null;
       hoverNeighborsRef.current = new Set();
       setHoveredNode(null);
+      // Sigma's stage-leave handler emits leaveNode but keeps its internal
+      // hoveredNode, so any repaint would resurrect the hover box and tints.
+      clearSigmaHover(sigma);
       sigma.refresh();
       sigma.getContainer().style.cursor = 'default';
     });
@@ -483,6 +527,11 @@ export function GraphCanvas({
     container.addEventListener('mousemove', handleMouseMove);
 
     return () => {
+      unmountedRef.current = true;
+      captureRequestRef.current = null;
+      if (captureTimeoutRef.current !== null) clearTimeout(captureTimeoutRef.current);
+      downloadCleanupRef.current?.();
+      downloadCleanupRef.current = null;
       container.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', updateResponsiveLabelDensity);
       if (tooltipFrameRef.current !== null) window.cancelAnimationFrame(tooltipFrameRef.current);
@@ -574,12 +623,30 @@ export function GraphCanvas({
 
     sigmaRef.current?.refresh();
     updateCommunityLabelsRef.current();
-    if (result.shouldFitCamera) initialCameraFitPendingRef.current = true;
-    const canFitInitialGraph = initialCameraFitPendingRef.current && (!isStreaming || data.nodes.length > 1);
-    if (canFitInitialGraph && sigmaRef.current) {
+    // A shared snapshot carries its own framing (camera + robust bounds), so
+    // restoring it must not re-fit the view: that is what made restored
+    // screenshots look different from the exported graph.
+    const sharedView = data.id === 'shared' ? data.view ?? null : null;
+    if (sharedView) {
+      const sigma = sigmaRef.current;
+      if (sigma) {
+        if (sharedView.bbox) sigma.setCustomBBox(sharedView.bbox);
+        else sigma.setCustomBBox(computeRobustBounds(graph.nodes().map((node) => {
+          const attributes = graph.getNodeAttributes(node);
+          return { x: Number(attributes.x), y: Number(attributes.y) };
+        })));
+        sigma.getCamera().setState(sharedView.camera);
+        sigma.refresh();
+      }
       initialCameraFitPendingRef.current = false;
-      sigmaRef.current?.setCustomBBox(null);
-      applyRobustBounds(true);
+    } else {
+      if (result.shouldFitCamera) initialCameraFitPendingRef.current = true;
+      const canFitInitialGraph = initialCameraFitPendingRef.current && (!isStreaming || data.nodes.length > 1);
+      if (canFitInitialGraph && sigmaRef.current) {
+        initialCameraFitPendingRef.current = false;
+        sigmaRef.current?.setCustomBBox(null);
+        applyRobustBounds(true);
+      }
     }
   }, [applyRobustBounds, colorMode, containerReady, data, edgeCount, isStreaming, maxDegree, maxDepth, rankValues, reduceEffects]);
 
@@ -592,6 +659,10 @@ export function GraphCanvas({
     relayoutAll: false,
     onLayoutStop: applyRobustBounds,
   });
+  // The export wait loop must observe the latest layout state, not the value
+  // captured when the button was clicked.
+  const arrangingRef = useRef(arranging);
+  arrangingRef.current = arranging;
 
   useEffect(() => {
     if (!denseEdges && showAllEdges) setShowAllEdges(false);
@@ -705,6 +776,8 @@ export function GraphCanvas({
     sigmaRef.current?.refresh();
   };
 
+  const cameraIsAnimated = () => Boolean(sigmaRef.current?.getCamera().isAnimated());
+
   const canShare = Boolean(shareSettings && sigmaRef.current && !isStreaming && !isExpanding && !arrivalsActive && (ready || sharedLayout));
 
   const copyShareLink = async () => {
@@ -717,7 +790,26 @@ export function GraphCanvas({
         const attributes = graphRef.current.getNodeAttributes(id);
         return [id, { x: Number(attributes.x), y: Number(attributes.y) }];
       }));
-      const encoded = await encodeSharedGraph({ graph: { ...data, positions }, ...shareSettings, colorMode });
+      const sigma = sigmaRef.current;
+      const cameraState = sigma?.getCamera().getState();
+      let bbox: { x: [number, number]; y: [number, number] } | null = null;
+      try {
+        bbox = sigma?.getCustomBBox() ?? null;
+      } catch {
+        bbox = null;
+      }
+      const view = cameraState
+        ? {
+          camera: {
+            x: Number.isFinite(cameraState.x) ? cameraState.x : 0.5,
+            y: Number.isFinite(cameraState.y) ? cameraState.y : 0.5,
+            ratio: Number.isFinite(cameraState.ratio) ? cameraState.ratio : 1,
+            angle: Number.isFinite(cameraState.angle) ? cameraState.angle : 0,
+          },
+          bbox,
+        }
+        : undefined;
+      const encoded = await encodeSharedGraph({ graph: { ...data, positions, ...(view ? { view } : {}) }, ...shareSettings, colorMode });
       const url = new URL(window.location.pathname, window.location.origin);
       url.hash = `graph=${encoded}`;
       const link = url.toString();
@@ -736,43 +828,137 @@ export function GraphCanvas({
     }
   };
 
-  const downloadScreenshot = () => {
-    const sigma = sigmaRef.current;
-    if (!sigma || !canShare) return;
-    setShareMessage('');
-    try {
-      sigma.refresh();
-      const layers = sigma.getCanvases();
-      const orderedLayers = ['edges', 'edgeLabels', 'nodes', 'labels', 'hovers', 'hoverNodes'];
-      const source = layers.nodes;
-      if (!source?.width || !source.height) throw new Error('The graph is not ready to capture.');
-      const canvas = document.createElement('canvas');
-      canvas.width = source.width;
-      canvas.height = source.height;
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error('Could not create a screenshot.');
-      context.fillStyle = '#121a16';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      for (const layer of orderedLayers) {
-        if (layers[layer]) context.drawImage(layers[layer], 0, 0, canvas.width, canvas.height);
+  const waitForFrame = () => new Promise<void>((resolve) => {
+    if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+      resolve();
+      return;
+    }
+    window.requestAnimationFrame(() => resolve());
+  });
+
+  const sceneIsStable = () => !cameraIsAnimated() && nodeArrivalsRef.current.size === 0 && !arrangingRef.current;
+
+  // Waits (bounded) until the transient animations that would hide parts of
+  // the scene have finished, so a screenshot never captures a half-drawn frame.
+  const awaitDisplayStable = async (timeoutMs = 4000): Promise<boolean> => {
+    const startedAt = performance.now();
+    while (performance.now() - startedAt < timeoutMs) {
+      if (unmountedRef.current) return false;
+      if (sceneIsStable()) return true;
+      await waitForFrame();
+    }
+    return sceneIsStable();
+  };
+
+  // Copies the layer canvases in the task that drew them; WebGL layers use
+  // preserveDrawingBuffer=false so they are only readable synchronously after
+  // a render.
+  const captureLayers = (sigma: Sigma) => new Promise<HTMLCanvasElement | null>((resolve) => {
+    let settled = false;
+    const settle = (scene: HTMLCanvasElement | null) => {
+      if (settled) return;
+      settled = true;
+      if (captureTimeoutRef.current !== null) {
+        clearTimeout(captureTimeoutRef.current);
+        captureTimeoutRef.current = null;
       }
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          setShareMessage('Could not create a screenshot.');
-          return;
-        }
-        const objectUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = objectUrl;
-        link.download = `wikicrawl-${data.seedId.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 80) || 'graph'}.png`;
-        link.click();
-        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-        setShareMessage('Screenshot downloaded.');
-      }, 'image/png');
+      if (captureRequestRef.current === settle) captureRequestRef.current = null;
+      resolve(scene);
+    };
+    captureRequestRef.current = settle;
+    captureTimeoutRef.current = setTimeout(() => settle(null), 2000);
+    sigma.refresh();
+  });
+
+  const downloadScreenshot = async () => {
+    const sigma = sigmaRef.current;
+    if (!sigma || !shareSettings || shareBusy || exportPhaseRef.current !== 'idle') return;
+
+    const readiness = evaluateExportReadiness({
+      isStreaming,
+      isExpanding,
+      arrivalsActive,
+      ready,
+      paused,
+      sharedLayout,
+      cameraAnimating: cameraIsAnimated(),
+    });
+    if (readiness.status === 'blocked') {
+      setShareMessage(readiness.reason);
+      return;
+    }
+
+    exportPhaseRef.current = 'capturing';
+    setExportPhase('capturing');
+    setShareMessage('');
+    let scene: HTMLCanvasElement | null = null;
+    let backdrop: HTMLCanvasElement | null = null;
+    let composed: HTMLCanvasElement | null = null;
+    try {
+      if (readiness.status === 'waiting' || !sceneIsStable()) {
+        exportPhaseRef.current = 'waiting';
+        setExportPhase('waiting');
+        setShareMessage(readiness.reason || 'Waiting for the view to settle…');
+        const stable = await awaitDisplayStable();
+        if (!stable) throw new Error('The graph is still arranging. Wait for it to settle, then export again.');
+        if (unmountedRef.current) return;
+        exportPhaseRef.current = 'capturing';
+        setExportPhase('capturing');
+        setShareMessage('');
+      }
+      if (!sigma.getCanvases().nodes?.width) throw new Error('The graph is not ready to capture.');
+
+      const sourceCanvas = sigma.getCanvases().nodes;
+      const pixelWidth = sourceCanvas.width;
+      const pixelHeight = sourceCanvas.height;
+      backdrop = await rasterizeBackdrop(
+        sigma.getContainer(),
+        pixelWidth / (window.devicePixelRatio || 1),
+        pixelHeight / (window.devicePixelRatio || 1),
+        pixelWidth,
+        pixelHeight,
+      );
+      const baseColor = typeof window !== 'undefined'
+        ? window.getComputedStyle(sigma.getContainer()).getPropertyValue('background-color')
+        : '';
+      const captured = await captureLayers(sigma);
+      scene = captured;
+      if (!scene) throw new Error('The graph is not ready to capture.');
+
+      composed = composeSceneCapture({
+        backdrop,
+        scene,
+        pixelWidth: scene.width,
+        pixelHeight: scene.height,
+        baseColor,
+      });
+      const blob = await canvasToPng(composed);
+      if (unmountedRef.current) return;
+      downloadCleanupRef.current?.();
+      downloadCleanupRef.current = triggerPngDownload(blob, screenshotFileName(data.seedId));
+      setShareMessage('Screenshot downloaded.');
     } catch (error) {
       setShareMessage(error instanceof Error ? error.message : 'Could not create a screenshot.');
+    } finally {
+      // Release every intermediate backing store; only the downloaded blob
+      // outlives this call, so repeated exports stay flat in memory.
+      releaseCanvas(scene);
+      releaseCanvas(composed);
+      releaseCanvas(backdrop);
+      scene = null;
+      composed = null;
+      backdrop = null;
+      if (captureTimeoutRef.current !== null) {
+        clearTimeout(captureTimeoutRef.current);
+        captureTimeoutRef.current = null;
+      }
+      captureRequestRef.current = null;
+      exportPhaseRef.current = 'idle';
+      setExportPhase('idle');
     }
   };
+
+  const exportBusy = exportPhase !== 'idle';
 
   return (
     <div className="relative w-full h-full min-h-[320px]">
@@ -800,8 +986,10 @@ export function GraphCanvas({
       {shareSettings && (
         <div className="graph-share" onPointerDown={(event) => event.stopPropagation()} onWheel={(event) => event.stopPropagation()}>
           <div className="graph-share-actions graph-overlay" role="group" aria-label="Share graph">
-            <button type="button" className="graph-control" aria-label="Copy graph link" title="Copy graph link" disabled={!canShare || shareBusy} onClick={() => void copyShareLink()}><LinkIcon size={17} aria-hidden="true" /></button>
-            <button type="button" className="graph-control" aria-label="Download graph screenshot" title="Download graph screenshot" disabled={!canShare || shareBusy} onClick={downloadScreenshot}><Download size={17} aria-hidden="true" /></button>
+            <button type="button" className="graph-control" aria-label="Copy graph link" title="Copy graph link" disabled={!canShare || shareBusy || exportBusy} onClick={() => void copyShareLink()}><LinkIcon size={17} aria-hidden="true" /></button>
+            <button type="button" className="graph-control" aria-label="Download graph screenshot" title="Download graph screenshot" disabled={!shareSettings || shareBusy || exportBusy || isStreaming || isExpanding} onClick={() => void downloadScreenshot()}>
+              {exportBusy ? <span className="graph-share-spinner" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
+            </button>
           </div>
           {shareMessage && <p className="graph-share-message" role="status">{shareMessage}</p>}
           {manualLink && <textarea aria-label="Graph link to copy" className="graph-share-link" readOnly value={manualLink} onFocus={(event) => event.currentTarget.select()} />}

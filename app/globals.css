@@ -1231,6 +1231,8 @@ body { color: var(--paper); }
 .graph-share-actions .graph-control { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; }
 .graph-share-actions .graph-control:disabled { cursor: not-allowed; opacity: 0.45; }
 .graph-share-message { max-width: 100%; padding: 0.5rem 0.65rem; border: 1px solid var(--line); border-radius: 4px; background: var(--atlas-surface); color: var(--paper); font-size: 0.72rem; line-height: 1.4; }
+.graph-share-spinner { width: 0.85rem; height: 0.85rem; border: 2px solid rgba(119, 201, 189, 0.35); border-top-color: var(--signal-cool); border-radius: 50%; animation: node-action-spin 700ms linear infinite; }
+.reduce-effects .graph-share-spinner { animation: none; }
 .graph-share-link { width: min(20rem, calc(100vw - 2rem)); height: 4.5rem; padding: 0.5rem; border: 1px solid var(--signal-cool); border-radius: 4px; background: var(--atlas-surface-deep); color: var(--paper); font-size: 0.7rem; }
 
 .graph-legend { width: min(17rem, calc(100vw - 2rem)); max-height: min(44vh, 25rem); overflow-y: auto; padding: 0.9rem; }

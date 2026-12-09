@@ -8,8 +8,10 @@ import { GraphCanvas } from './GraphCanvas';
 import * as shareGraph from '@/lib/shareGraph';
 
 const cameraReset = vi.hoisted(() => vi.fn());
+const cameraSetState = vi.hoisted(() => vi.fn());
 const sigmaHandlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => void>());
 const forceLayoutCalls = vi.hoisted(() => [] as Array<{ changeKey: string; newNodeIds: string[] }>);
+const bboxCalls = vi.hoisted(() => [] as Array<unknown>);
 
 vi.mock('sigma', () => ({
   Sigma: class MockSigma {
@@ -20,14 +22,18 @@ vi.mock('sigma', () => ({
         on() {},
         removeListener() {},
         getState: () => ({ ratio: 1 }),
+        setState: cameraSetState,
+        isAnimated: () => false,
         animate: vi.fn(),
         animatedReset: cameraReset,
       };
     }
     getNodeDisplayData() { return undefined; }
     getDimensions() { return { width: 800, height: 600 }; }
-    setCustomBBox() {}
+    setCustomBBox(bbox: unknown) { bboxCalls.push(bbox); }
+    getCustomBBox() { return null; }
     refresh() {}
+    getCanvases() { return {}; }
     getContainer() { return document.createElement('div'); }
     setSetting() {}
     kill() {}
@@ -188,7 +194,21 @@ describe('GraphCanvas DOM ownership', () => {
 
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining('/#graph=snapshot')));
     expect(encode).toHaveBeenCalledWith(expect.objectContaining({ depth: 2, maxNodes: 150, colorMode: 'depth' }));
+    expect(encode).toHaveBeenCalledWith(expect.objectContaining({ graph: expect.objectContaining({ view: expect.objectContaining({ camera: expect.anything() }) }) }));
     expect(screen.getByRole('status')).toHaveTextContent('Graph link copied.');
     Reflect.deleteProperty(navigator, 'clipboard');
+  });
+
+  it('restores a shared snapshot camera instead of re-fitting the view', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
+    cameraReset.mockClear();
+    cameraSetState.mockClear();
+    const view = { camera: { x: 0.42, y: 0.58, ratio: 0.73, angle: 0 }, bbox: { x: [-3, 4] as [number, number], y: [-2, 5] as [number, number] } };
+    const sharedData: CrawlResult = { ...makeData(), id: 'shared', view };
+    render(<GraphCanvas data={sharedData} colorMode="community" onNodeClick={vi.fn()} focusedNode={null} path={null} shareSettings={{ depth: 2, maxNodes: 150 }} />);
+
+    expect(cameraSetState).toHaveBeenCalledWith(view.camera);
+    expect(cameraReset).not.toHaveBeenCalled();
   });
 });

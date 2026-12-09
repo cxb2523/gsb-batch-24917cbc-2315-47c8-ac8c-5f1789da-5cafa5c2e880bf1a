@@ -1,4 +1,4 @@
-import type { CrawlResult } from '@/types/graph';
+import type { CrawlResult, SharedGraphView } from '@/types/graph';
 
 export interface SharedGraph {
   graph: CrawlResult;
@@ -91,6 +91,27 @@ function validateSharedGraph(value: unknown): SharedGraph {
         typeof community.label !== 'string' || community.label.length > 512 || !Array.isArray(community.topPages) ||
         community.topPages.length > 1000 || !community.topPages.every((title) => typeof title === 'string' && title.length <= 512)) throw new Error('Invalid community');
   }
+  if (graph.view !== undefined) graph.view = validateSharedView(graph.view);
   graph.id = 'shared';
   return { graph, depth: snapshot.depth, maxNodes: snapshot.maxNodes, colorMode: snapshot.colorMode };
+}
+
+function validateSharedView(view: unknown): SharedGraphView {
+  if (!view || typeof view !== 'object' || Array.isArray(view)) throw new Error('Invalid view');
+  const candidate = view as Partial<SharedGraphView>;
+  const camera = candidate.camera;
+  if (!camera || typeof camera !== 'object' || Array.isArray(camera) ||
+      ![camera.x, camera.y, camera.ratio, camera.angle].every(Number.isFinite) ||
+      camera.ratio <= 0 || camera.ratio > 100) throw new Error('Invalid view camera');
+  const bbox = candidate.bbox;
+  if (bbox !== null && (
+    !bbox || typeof bbox !== 'object' || Array.isArray(bbox) ||
+    !Array.isArray(bbox.x) || !Array.isArray(bbox.y) || bbox.x.length !== 2 || bbox.y.length !== 2 ||
+    ![...bbox.x, ...bbox.y].every(Number.isFinite) ||
+    bbox.x[1] <= bbox.x[0] || bbox.y[1] <= bbox.y[0]
+  )) throw new Error('Invalid view bounds');
+  return {
+    camera: { x: camera.x, y: camera.y, ratio: camera.ratio, angle: camera.angle },
+    bbox: bbox ? { x: [bbox.x[0], bbox.x[1]] as [number, number], y: [bbox.y[0], bbox.y[1]] as [number, number] } : null,
+  };
 }
