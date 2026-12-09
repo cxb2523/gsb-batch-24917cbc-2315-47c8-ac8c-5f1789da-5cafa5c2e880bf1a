@@ -243,6 +243,10 @@ flowchart LR
 | `models.ml_models` | Analysis | Model factory | Builds scikit-learn, XGBoost, LightGBM, and Prophet regressors |
 | `models.dl_models` | Analysis | Deep-learning module | Builds and trains LSTM and GRU sequence models |
 | `utils.metrics` | Analysis | Metric helpers | Calculates MAE, RMSE, directional accuracy, Sharpe ratio, max drawdown, and VaR |
+| `utils.plotting` | Analysis | Chart helpers | Builds the candlestick figure with a fixed viewport, original OHLC values, and edge markers for bars outside the display window |
+| `utils.chart_range` | Analysis | Display-range module | Derives a robust price-axis window per render, flagging extreme prints without altering candle data |
+| `utils.chart_export` | Analysis | Image export module | Renders the on-screen figure to PNG via a shared Kaleido/Chrome engine, with size verification and readable failures |
+| `ui.candlestick_panel` | Presentation | Chart panel | Renders the candlestick chart, display-range notice, and export/download controls |
 | `config.py` | Supporting | Configuration module | Defines project metadata, ticker universe, refresh choices, feature windows, model options, risk parameters, and the six-tab layout |
 
 <div align="center">

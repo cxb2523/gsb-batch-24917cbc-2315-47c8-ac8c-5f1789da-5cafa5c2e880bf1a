@@ -22,6 +22,7 @@ from config import (
     CACHE_TTL_SECONDS,
     DEFAULT_REFRESH,
 )
+from data.demo_data import demo_enabled, demo_ohlcv_bundle, demo_quote
 
 logger = logging.getLogger(__name__)
 
@@ -101,6 +102,16 @@ def fetch_ohlcv(
 
     results: Dict[str, pd.DataFrame] = {}
 
+    if demo_enabled():
+        bundle = demo_ohlcv_bundle(tickers, start=start, end=end, period=period)
+        if bundle:
+            logger.info(
+                "Serving %d ticker(s) from the synthetic demo source "
+                "(ZEPHYR_DATA_SOURCE=demo).",
+                len(bundle),
+            )
+        return bundle
+
     for ticker in tickers:
         try:
             t = yf.Ticker(ticker)
@@ -161,6 +172,9 @@ def fetch_latest_quote(ticker: str) -> Dict:
     """
     Fetch the most recent available quote information for a single ticker.
     """
+    if demo_enabled():
+        return demo_quote(ticker)
+
     try:
         t = yf.Ticker(ticker)
         info = t.info or {}

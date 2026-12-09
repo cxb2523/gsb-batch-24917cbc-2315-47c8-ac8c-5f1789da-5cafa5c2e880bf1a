@@ -165,6 +165,8 @@ The app is a local educational dashboard, not a hardened portfolio or financial-
 <h2 align="center" id="6--practical-and-operational-boundaries">06 · Practical and operational boundaries</h2>
 
 - **Internet required:** quotes and history are fetched at runtime; there is no offline market-data snapshot bundled with the application.
+- **The candlestick window hides bars on purpose:** the chart narrows its price axis to keep ordinary candles readable, so extreme prints outside the window are invisible on the plot. They are flagged with edge markers, hover values, and an on-chart note, and the underlying data is unchanged — but a reader who ignores the markers will not see those highs or lows at a glance.
+- **Image export needs a local browser:** PNG export reuses a Chrome/Chromium binary discovered on the machine (or set via `ZEPHYR_CHART_BROWSER`). Without one, export reports a readable error; no partial image is produced.
 - **Optional assets:** SHAP can require a first-use import/download; install with `pip install shap` (permutation importance works without it).
 - **Performance varies:** training time and memory use depend on the machine, data span, and model, especially for neural networks, SHAP, and hyperparameter tuning.
 - **Experiment registry is lightweight:** runs are appended to `artifacts/experiments/experiments.jsonl`; there is no rotation or database. Clear old records periodically.

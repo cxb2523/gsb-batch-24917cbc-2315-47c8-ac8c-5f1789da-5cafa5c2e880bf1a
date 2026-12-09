@@ -41,6 +41,15 @@
 | Scenarios | None | **Scenario Lab** — Monte Carlo fan chart, first-passage target/stop probability, volatility-regime map, and interactive shock what-if |
 | Dependencies | — | Adds optional `shap` for explainability |
 
+<h3 align="center" id="v5-release-notes">v5 — Readable candlesticks and view-accurate PNG export</h3>
+
+| Area | Before | Now |
+|---|---|---|
+| Candlestick axis | Full data range; one bad print flattened every candle | **Robust display window** in log-price space (centred rolling median, MAD threshold) — recomputed on every render, ordinary gaps kept |
+| Outliers | Silently squeezed out of sight by the axis | **Never dropped** — candles keep original OHLC; out-of-view bars get edge markers, hover values, an on-chart note, and a caption |
+| Export | None | **Export this view as PNG** — the on-screen figure at 2200×920 px, byte-identical across repeats, memory-flat, readable failure messages |
+| Offline work | Requires Yahoo Finance | Optional `ZEPHYR_DATA_SOURCE=demo` synthetic feed for local UI walk-throughs |
+
 <details>
 <summary><strong>Choose a chapter</strong></summary>
 

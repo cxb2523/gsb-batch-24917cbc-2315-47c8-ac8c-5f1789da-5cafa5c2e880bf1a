@@ -75,7 +75,7 @@ The sidebar is your field notebook: choose a region, pick a ticker, set a date r
 | Dashboard area | What it shows | Models / methods |
 |---|---|---|
 | **01 · Overview** | Latest available price, daily change, volume, day range, exchange, region, and data age; plus an expandable **Data & Features** section (OHLCV, quality, cleaning, CSV) | Yahoo Finance quote/history |
-| **02 · Models & Evaluation** | Candlestick, feature preview, model comparison, neural-network training curves, and walk-forward evaluation — with a segmented sub-nav: **Classical ML · Neural Networks · Evaluation** | Naive baselines, Random Forest, Extra Trees, HistGradientBoosting, XGBoost, LightGBM, Prophet; LSTM or GRU |
+| **02 · Models & Evaluation** | Candlestick with an auto-narrowing price window and PNG export, feature preview, model comparison, neural-network training curves, and walk-forward evaluation — with a segmented sub-nav: **Classical ML · Neural Networks · Evaluation** | Naive baselines, Random Forest, Extra Trees, HistGradientBoosting, XGBoost, LightGBM, Prophet; LSTM or GRU |
 | **03 · AI Forecast** | Evaluation metrics from a later holdout split, a separately calibrated prediction interval, and an illustrative horizon return and price | Selected baseline or classical ML model; persisted via `artifacts/models/` |
 | **04 · Portfolio** | Multi-ticker correlation matrix, normalized equal-weight performance, risk summary, and fundamentals | Correlation, Sharpe ratio, max drawdown, VaR, yfinance fundamentals |
 | **05 · Research** | **Explainability** (permutation / SHAP), **Hyperparameter Tuning**, **Backtest** (signals, costs, stop-loss), and an **Experiments** registry | Model-agnostic explainability; `RandomizedSearchCV`; backtest engine; JSONL registry |
@@ -195,6 +195,26 @@ python -m streamlit run app.py
 ```
 
 Open the local address printed by Streamlit, select a region and ticker in the sidebar, then navigate the six tabs. The app fetches market data at runtime, so **an internet connection and availability from Yahoo Finance are required**.
+
+#### Reading the candlestick chart
+
+The **Models & Evaluation → Classical ML** price chart derives its vertical window from the bars actually being shown:
+
+* Isolated extreme prints (bad ticks, unadjusted splits, thin-print spikes) are left out of the *axis window*, while every candle is still drawn with its original Open/High/Low/Close values.
+* Bars the window would hide are flagged with amber (above) or blue (below) triangle markers at the chart edge, with a hover tooltip carrying the original prices, plus a note in the chart title area and a warning under the chart. Nothing is silently dropped from the data.
+* The window is recomputed on every render, so switching ticker or date range can never inherit the previous view.
+
+**Exporting the view.** *📷 Export this view as PNG* renders exactly the figure on screen — same candles, display window, title, note and edge markers — at 2200 × 920 px, and offers it as a download. Exports reuse a single rendering engine, so repeated exports are byte-identical and do not grow memory. If rendering fails, a readable error appears and no partial image is offered.
+
+Export needs a Chrome/Chromium binary. One is discovered automatically (Puppeteer/Playwright caches first, then system Chrome/Edge). Set `ZEPHYR_CHART_BROWSER` to a specific executable to override discovery.
+
+#### Optional: offline demo data
+
+Set `ZEPHYR_DATA_SOURCE=demo` before starting the app to serve deterministic synthetic prices (with deliberate extreme prints) instead of calling Yahoo Finance. This is only for local UI walk-throughs and offline checks; the synthetic series must not be used for research or model evaluation.
+
+```powershell
+$env:ZEPHYR_DATA_SOURCE="demo"; python -m streamlit run app.py
+```
 
 ### 4 · Optional: run tests
 

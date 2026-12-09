@@ -34,7 +34,7 @@ from models.dl_models import (
     train_dl_model,
     predict_dl,
 )
-from utils.plotting import plot_candlestick
+from ui.candlestick_panel import render_candlestick_panel
 from ui._common import render_segmented
 from config import (
     MODEL_EVAL_SECTIONS,
@@ -80,7 +80,7 @@ def render_models_evaluation(filters: Dict[str, Any]) -> None:
     section = render_segmented(MODEL_EVAL_SECTIONS, default="Classical ML")
 
     if section == "Classical ML":
-        _render_classical(df, ticker, horizon, selected_model)
+        _render_classical(df, ticker, horizon, selected_model, start_date, end_date)
     elif section == "Neural Networks":
         _render_neural(df, ticker, horizon)
     else:
@@ -93,11 +93,22 @@ def render_models_evaluation(filters: Dict[str, Any]) -> None:
 # ----------------------------------------------------------------------
 # Classical ML (formerly ui/time_series_ml.py)
 # ----------------------------------------------------------------------
-def _render_classical(df: pd.DataFrame, ticker: str, horizon: int, selected_model: str) -> None:
+def _render_classical(
+    df: pd.DataFrame,
+    ticker: str,
+    horizon: int,
+    selected_model: str,
+    start_date=None,
+    end_date=None,
+) -> None:
     st.subheader("Price History")
-    st.plotly_chart(
-        plot_candlestick(df, title=f"{ticker} – Candlestick"),
-        use_container_width=True,
+    render_candlestick_panel(
+        df,
+        ticker=ticker,
+        title=f"{ticker} – Candlestick",
+        start_date=start_date,
+        end_date=end_date,
+        key_prefix="classical_candle",
     )
 
     with st.expander("Technical / Lag Features (preview)"):
