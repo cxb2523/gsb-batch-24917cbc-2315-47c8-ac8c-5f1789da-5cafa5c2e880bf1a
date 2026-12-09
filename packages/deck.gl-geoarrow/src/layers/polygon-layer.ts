@@ -9,21 +9,20 @@ import type {
   Layer,
   LayersList,
 } from "@deck.gl/core";
-import { assert, CompositeLayer } from "@deck.gl/core";
+import { CompositeLayer } from "@deck.gl/core";
 import type { PolygonLayerProps } from "@deck.gl/layers";
 import { PolygonLayer } from "@deck.gl/layers";
 import * as ga from "@geoarrow/geoarrow-js";
 import * as arrow from "apache-arrow";
 import type { FunctionThread, Pool } from "threads";
-import { EXTENSION_NAME } from "../constants";
 import type {
   ColorAccessor,
   FloatAccessor,
   GeoArrowPickingInfo,
 } from "../types";
 import type { GeoArrowExtraPickingProps } from "../utils/picking";
-import { getGeometryData } from "../utils/utils";
 import { GeoArrowPathLayer } from "./path-layer";
+import type { GeoArrowPolygonSnapshot } from "./solid-polygon-layer";
 import { GeoArrowSolidPolygonLayer } from "./solid-polygon-layer";
 
 /**
@@ -149,9 +148,11 @@ type _GeoArrowPolygonLayerProps = {
    * If not provided, a pool will be created automatically.
    *
    * As of v0.4, layers have been refactored to take in a _RecordBatch_ as
-   * input, instead of a table. This means that if a worker pool is created as
-   * part of this layer, it will only be used once. To take advantage of the
-   * pool, ideally you should create it externally and pass it in via this prop.
+   * input, instead of a table. An externally supplied pool is shared and never
+   * terminated by the layer; a pool created by the layer itself is reused for
+   * all updates and terminated when the layer is finalized. Sharing one pool
+   * between several polygon layers is still recommended to avoid spawning one
+   * pool per layer.
    */
   earcutWorkerPool?: Pool<FunctionThread> | null;
 
@@ -224,63 +225,36 @@ export class GeoArrowPolygonLayer<
     return params.info;
   }
 
-  renderLayers(): Layer<object> | LayersList | null {
-    const { data: batch } = this.props;
-
-    if (this.props.getPolygon !== undefined) {
-      const geometryColumn = this.props.getPolygon;
-      if (ga.data.isPolygonData(geometryColumn)) {
-        return this._renderLayers(geometryColumn);
-      }
-
-      if (ga.data.isMultiPolygonData(geometryColumn)) {
-        return this._renderLayers(geometryColumn);
-      }
-
-      throw new Error(
-        "getPolygon should be an arrow Data of Polygon or MultiPolygon type",
-      );
-    } else {
-      const polygonData = getGeometryData(batch, EXTENSION_NAME.POLYGON);
-      if (polygonData !== null && ga.data.isPolygonData(polygonData)) {
-        return this._renderLayers(polygonData);
-      }
-
-      const multiPolygonData = getGeometryData(
-        batch,
-        EXTENSION_NAME.MULTIPOLYGON,
-      );
-      if (
-        multiPolygonData !== null &&
-        ga.data.isMultiPolygonData(multiPolygonData)
-      ) {
-        return this._renderLayers(multiPolygonData);
-      }
+  /**
+   * The snapshot the fill sub-layer last committed.
+   *
+   * The outline is always rendered from the same committed snapshot as the
+   * fill, so an in-flight update can never pair new outline geometry with old
+   * triangulation (or vice versa).
+   */
+  private _getCommittedSnapshot(): GeoArrowPolygonSnapshot | null {
+    const fillLayer = this.getSubLayers().find(
+      (layer) => layer.id === `${this.props.id}-fill`,
+    ) as
+      | (Layer & {
+          getCommittedSnapshot?: () => GeoArrowPolygonSnapshot | null;
+        })
+      | undefined;
+    if (fillLayer && typeof fillLayer.getCommittedSnapshot === "function") {
+      return fillLayer.getCommittedSnapshot();
     }
-
-    throw new Error("geometryColumn not Polygon or MultiPolygon");
+    return null;
   }
 
-  // NOTE: Here we shouldn't need a split for handling both multi- and single-
-  // geometries, because the underlying SolidPolygonLayer and PathLayer both
-  // support multi-* and single- geometries.
-  _renderLayers(
-    geometryColumn: ga.data.PolygonData | ga.data.MultiPolygonData,
-  ): Layer<object> | LayersList | null {
+  renderLayers(): Layer<object> | LayersList | null {
     const { data: batch } = this.props;
+    const snapshot = this._getCommittedSnapshot();
 
-    let getPath: ga.data.MultiLineStringData;
-    if (ga.data.isPolygonData(geometryColumn)) {
-      getPath = getPolygonExterior(geometryColumn);
-    } else if (ga.data.isMultiPolygonData(geometryColumn)) {
-      getPath = getMultiPolygonExterior(geometryColumn);
-    } else {
-      assert(false);
-    }
+    const FillLayer = this.getSubLayerClass("fill", GeoArrowSolidPolygonLayer);
+    const StrokeLayer = this.getSubLayerClass("stroke", GeoArrowPathLayer);
 
     // Layer composition props
     const {
-      data,
       stroked,
       filled,
       extruded,
@@ -317,10 +291,9 @@ export class GeoArrowPolygonLayer<
       earcutWorkerUrl,
     } = this.props;
 
-    const FillLayer = this.getSubLayerClass("fill", GeoArrowSolidPolygonLayer);
-    const StrokeLayer = this.getSubLayerClass("stroke", GeoArrowPathLayer);
-
-    // Filled Polygon Layer
+    // The fill sub-layer always receives the *current* batch so that it can
+    // triangulate new data. Until it commits that snapshot it keeps drawing
+    // its previous, self-consistent result.
     const polygonLayer = new FillLayer(
       {
         // _dataDiff,
@@ -353,16 +326,30 @@ export class GeoArrowPolygonLayer<
         },
       }),
       {
-        data,
+        data: batch,
         positionFormat,
         getPolygon,
       },
     );
 
+    // The outline is only rendered once the fill has committed a consistent
+    // snapshot, and then from exactly that snapshot's batch and geometry.
+    let getPath: ga.data.MultiLineStringData | null = null;
+    let outlineBatch: arrow.RecordBatch | null = null;
+    if (snapshot) {
+      outlineBatch = snapshot.batch;
+      getPath =
+        snapshot.geometry.kind === "polygon"
+          ? getPolygonExterior(snapshot.geometry.polygonData)
+          : getMultiPolygonExterior(snapshot.geometry.multiPolygonData);
+    }
+
     // Polygon line layer
     const polygonLineLayer =
       !extruded &&
       stroked &&
+      getPath !== null &&
+      outlineBatch !== null &&
       new StrokeLayer(
         {
           // _dataDiff,
@@ -396,7 +383,7 @@ export class GeoArrowPolygonLayer<
           },
         }),
         {
-          data: batch,
+          data: outlineBatch,
           positionFormat,
           getPath,
           // We only pick solid polygon layers, not the path layers
